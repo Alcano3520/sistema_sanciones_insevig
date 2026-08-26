@@ -24,6 +24,33 @@ class SancionService {
   /// 🔧 NUEVA CONSTANTE: Query base con JOIN para nombres de supervisores
   static const String _selectWithSupervisor = '*, profiles!sanciones_supervisor_id_fkey(full_name)';
 
+  /// 🔧 Tamaño de página para las consultas paginadas.
+  static const int _pageSize = 1000;
+
+  /// 🔧 Trae TODAS las filas de una consulta paginando de a [_pageSize].
+  ///
+  /// PostgREST/Supabase limita cada request a 1000 filas por defecto, así que
+  /// sin esto las sanciones más antiguas nunca llegaban a la app (bug: registros
+  /// de meses anteriores "desaparecían" de la vista Historial).
+  ///
+  /// [buildQuery] debe reconstruir la consulta desde cero en cada llamada
+  /// (los builders de Supabase son de un solo uso), incluyendo su `.order(...)`
+  /// para que la paginación sea estable.
+  Future<List<Map<String, dynamic>>> _fetchAllPaged(
+    PostgrestTransformBuilder<PostgrestList> Function() buildQuery, {
+    int pageSize = _pageSize,
+  }) async {
+    final todas = <Map<String, dynamic>>[];
+    var desde = 0;
+    while (true) {
+      final pagina = await buildQuery().range(desde, desde + pageSize - 1);
+      todas.addAll(pagina);
+      if (pagina.length < pageSize) break;
+      desde += pageSize;
+    }
+    return todas;
+  }
+
   /// Crear nueva sanción (función principal como en Kivy)
   Future<String> createSancion({
     required SancionModel sancion,
@@ -477,24 +504,28 @@ class SancionService {
 
   /// ✅ NUEVO: Obtener sanciones por status específico
   Future<List<SancionModel>> _getSancionesByStatus(String status) async {
-    final response = await _supabase
-        .from('sanciones')
-        .select(_selectWithSupervisor)  // 🔧 ACTUALIZADO: Incluir JOIN
-        .eq('status', status)
-        .order('created_at', ascending: true);
-        
+    final response = await _fetchAllPaged(
+      () => _supabase
+          .from('sanciones')
+          .select(_selectWithSupervisor) // 🔧 ACTUALIZADO: Incluir JOIN
+          .eq('status', status)
+          .order('created_at', ascending: true),
+    );
+
     return response.map<SancionModel>((json) => SancionModel.fromMap(json)).toList();
   }
 
   /// ✅ NUEVO: Obtener sanciones aprobadas por gerencia (esperando RRHH)
   Future<List<SancionModel>> _getSancionesAprobadaGerencia() async {
     // ✅ CORREGIDO: Query simplificada para evitar errores de sintaxis
-    final response = await _supabase
-        .from('sanciones')
-        .select(_selectWithSupervisor)  // 🔧 ACTUALIZADO: Incluir JOIN
-        .eq('status', 'aprobado')
-        .order('created_at', ascending: true);
-    
+    final response = await _fetchAllPaged(
+      () => _supabase
+          .from('sanciones')
+          .select(_selectWithSupervisor) // 🔧 ACTUALIZADO: Incluir JOIN
+          .eq('status', 'aprobado')
+          .order('created_at', ascending: true),
+    );
+
     // Filtrar en código Dart para evitar problemas con NULL checking en SQL
     final sancionesAprobadas = response
         .map<SancionModel>((json) => SancionModel.fromMap(json))
@@ -565,11 +596,13 @@ class SancionService {
   /// 🔧 ACTUALIZADO: Obtener sanciones del supervisor actual
   Future<List<SancionModel>> getMySanciones(String supervisorId) async {
     try {
-      final response = await _supabase
-          .from('sanciones')
-          .select(_selectWithSupervisor)  // 🔧 ACTUALIZADO: Incluir JOIN
-          .eq('supervisor_id', supervisorId)
-          .order('created_at', ascending: false);
+      final response = await _fetchAllPaged(
+        () => _supabase
+            .from('sanciones')
+            .select(_selectWithSupervisor) // 🔧 ACTUALIZADO: Incluir JOIN
+            .eq('supervisor_id', supervisorId)
+            .order('created_at', ascending: false),
+      );
 
       return response
           .map<SancionModel>((json) => SancionModel.fromMap(json))
@@ -583,10 +616,12 @@ class SancionService {
   /// 🔧 ACTUALIZADO: Obtener todas las sanciones (para gerencia/RRHH)
   Future<List<SancionModel>> getAllSanciones() async {
     try {
-      final response = await _supabase
-          .from('sanciones')
-          .select(_selectWithSupervisor)  // 🔧 ACTUALIZADO: Incluir JOIN
-          .order('created_at', ascending: false);
+      final response = await _fetchAllPaged(
+        () => _supabase
+            .from('sanciones')
+            .select(_selectWithSupervisor) // 🔧 ACTUALIZADO: Incluir JOIN
+            .order('created_at', ascending: false),
+      );
 
       return response
           .map<SancionModel>((json) => SancionModel.fromMap(json))
@@ -600,11 +635,13 @@ class SancionService {
   /// 🔧 ACTUALIZADO: Obtener sanciones por empleado
   Future<List<SancionModel>> getSancionesByEmpleado(int empleadoCod) async {
     try {
-      final response = await _supabase
-          .from('sanciones')
-          .select(_selectWithSupervisor)  // 🔧 ACTUALIZADO: Incluir JOIN
-          .eq('empleado_cod', empleadoCod)
-          .order('created_at', ascending: false);
+      final response = await _fetchAllPaged(
+        () => _supabase
+            .from('sanciones')
+            .select(_selectWithSupervisor) // 🔧 ACTUALIZADO: Incluir JOIN
+            .eq('empleado_cod', empleadoCod)
+            .order('created_at', ascending: false),
+      );
 
       return response
           .map<SancionModel>((json) => SancionModel.fromMap(json))
@@ -621,12 +658,14 @@ class SancionService {
     DateTime fechaFin,
   ) async {
     try {
-      final response = await _supabase
-          .from('sanciones')
-          .select(_selectWithSupervisor)  // 🔧 ACTUALIZADO: Incluir JOIN
-          .gte('fecha', fechaInicio.toIso8601String().split('T')[0])
-          .lte('fecha', fechaFin.toIso8601String().split('T')[0])
-          .order('created_at', ascending: false);
+      final response = await _fetchAllPaged(
+        () => _supabase
+            .from('sanciones')
+            .select(_selectWithSupervisor) // 🔧 ACTUALIZADO: Incluir JOIN
+            .gte('fecha', fechaInicio.toIso8601String().split('T')[0])
+            .lte('fecha', fechaFin.toIso8601String().split('T')[0])
+            .order('created_at', ascending: false),
+      );
 
       return response
           .map<SancionModel>((json) => SancionModel.fromMap(json))
@@ -640,11 +679,13 @@ class SancionService {
   /// 🔧 ACTUALIZADO: Obtener sanciones pendientes
   Future<List<SancionModel>> getSancionesPendientes() async {
     try {
-      final response = await _supabase
-          .from('sanciones')
-          .select(_selectWithSupervisor)  // 🔧 ACTUALIZADO: Incluir JOIN
-          .eq('pendiente', true)
-          .order('created_at', ascending: false);
+      final response = await _fetchAllPaged(
+        () => _supabase
+            .from('sanciones')
+            .select(_selectWithSupervisor) // 🔧 ACTUALIZADO: Incluir JOIN
+            .eq('pendiente', true)
+            .order('created_at', ascending: false),
+      );
 
       return response
           .map<SancionModel>((json) => SancionModel.fromMap(json))
@@ -775,14 +816,19 @@ class SancionService {
   /// 🔥 MEJORADO: Obtener estadísticas de sanciones mejoradas por rol
   Future<Map<String, dynamic>> getEstadisticas({String? supervisorId, String? userRole}) async {
     try {
-      var query = _supabase.from('sanciones').select(_selectWithSupervisor);  // 🔧 ACTUALIZADO: Incluir JOIN
+      final soloDelSupervisor = supervisorId != null && userRole == 'supervisor';
 
-      if (supervisorId != null && userRole == 'supervisor') {
-        // Para supervisores: solo sus sanciones
-        query = query.eq('supervisor_id', supervisorId);
-      }
-
-      final response = await query;
+      final response = await _fetchAllPaged(
+        () {
+          final base = _supabase
+              .from('sanciones')
+              .select(_selectWithSupervisor); // 🔧 ACTUALIZADO: Incluir JOIN
+          final filtrada = soloDelSupervisor
+              ? base.eq('supervisor_id', supervisorId)
+              : base;
+          return filtrada.order('created_at', ascending: false);
+        },
+      );
 
       final stats = {
         'total': response.length,

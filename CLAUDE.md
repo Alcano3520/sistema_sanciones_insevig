@@ -3,101 +3,87 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
-This is a Flutter application for managing employee sanctions at INSEVIG (Instituto Nacional de Seguros y Finanzas). It's a dual-architecture system that works both online (web) and offline (mobile) with Supabase as the backend.
+Flutter app for managing employee sanctions ("sanciones") at INSEVIG. Dual-architecture: online-only on web, offline-capable on mobile, with Supabase as the backend. UI text, comments, and commit messages are in Spanish; keep that convention.
 
-## Development Commands
+`AGENTS.md` is a condensed mirror of this file — update both together when architecture facts change.
 
-### Build and Run
-- `flutter pub get` - Install dependencies
-- `flutter run` - Run app in debug mode
-- `flutter run --release` - Run in release mode
-- `flutter run -d chrome` - Run on web browser
-- `flutter run -d android` - Run on Android device/emulator
+## Commands
 
-### Code Quality
-- `flutter analyze` - Run static analysis (uses `analysis_options.yaml`)
-- `flutter test` - Run tests
-- `flutter pub deps` - Show dependency tree
-- `flutter clean` - Clean build artifacts
-- `flutter pub get` - Get dependencies after clean
+```bash
+flutter pub get                      # install deps
+flutter run -d chrome                # web (online-only path)
+flutter run -d android               # mobile (offline path)
+flutter analyze                      # static analysis (CI adds --fatal-infos, non-blocking)
+flutter test                         # see Testing note below
+flutter build web --release --base-href "/sistema_sanciones_insevig/"   # base-href MUST match repo name for GitHub Pages
+flutter build apk
+```
 
-### Build Artifacts
-- `flutter build apk` - Build Android APK
-- `flutter build appbundle` - Build Android App Bundle
-- `flutter build web` - Build web version
+- No code generation step. Hive adapters are **hand-written** (see Offline System). `build_runner` / `hive_generator` are in `dev_dependencies` but unused — do not run `build_runner`.
+- CI pins Flutter `3.32.5`. Local `flutter analyze` currently reports issues; the CI analyze step is `continue-on-error`.
 
-### Code Generation (for Hive models)
-- `flutter packages pub run build_runner build` - Generate Hive type adapters
-- `flutter packages pub run build_runner build --delete-conflicting-outputs` - Force rebuild adapters
+## Configuration & Secrets
+- Supabase URLs and anon keys are **hardcoded as `const` strings** in `lib/core/config/supabase_config.dart` — there is no `.env`. To point at different Supabase projects, edit that file.
+- `Supabase.initialize(debug: true)` and `print()` logging with emoji prefixes are used throughout. This is intentional; match the style when adding logs.
 
 ## Architecture
 
-### Dual Architecture Design
-The app uses a dual-architecture pattern:
-- **Online mode (Web)**: Direct Supabase API calls, no offline capabilities
-- **Offline mode (Mobile)**: Hive local storage + Supabase sync when connected
+### Dual architecture (always branch on `kIsWeb`)
+- **Web**: online-only. No Hive, no `OfflineManager`. Screens/repos call Supabase directly.
+- **Mobile**: Hive local cache + sync queue; `OfflineManager` coordinates. Falls back to cached data when offline and replays queued writes on reconnect.
 
-### Core Directory Structure
-- `lib/core/config/` - Supabase configuration with dual client setup
-- `lib/core/models/` - Data models (EmpleadoModel, SancionModel, UserModel)
-- `lib/core/offline/` - Offline functionality (OfflineManager, repositories, Hive database)
-- `lib/core/providers/` - Provider pattern state management
-- `lib/core/services/` - Business logic services
-- `lib/ui/screens/` - Application screens
-- `lib/ui/widgets/` - Reusable UI components
+### Initialization (`lib/main.dart`)
+1. `SupabaseConfig.initialize()` — brings up **two** Supabase clients.
+2. Mobile only: `Hive.initFlutter()`, then `OfflineManager.instance.initialize()`, then pre-cache all active employees.
+3. `MyApp` → `AuthWrapper` chooses `SplashScreen` / `LoginScreen` / `HomeScreen` from `AuthProvider` state.
 
-### Key Components
+### Dual Supabase clients (`lib/core/config/supabase_config.dart`)
+- `SupabaseConfig.empleadosClient` → `empleados-insevig` project. Read-only `empleados` master table.
+- `SupabaseConfig.sancionesClient` (a.k.a. `.client`, and `.auth`) → `sistema-sanciones-insevig` project. Auth + `sanciones` + `profiles`.
+- Only the sanciones project is passed to `Supabase.initialize`; the employees client is a bare `SupabaseClient`.
 
-#### Supabase Configuration
-- **Dual client setup**: Separate clients for employees (`empleados-insevig`) and sanctions (`sistema-sanciones-insevig`) projects
-- **Authentication**: Handled through the main sanctions project
-- Located in `lib/core/config/supabase_config.dart`
+### State management
+- Provider. Only `AuthProvider` (`lib/core/providers/`) is registered at the root. Screens otherwise hold their own state and call services/repositories directly.
+- `AuthProvider` validates that the auth `userId` is a well-formed UUID (regex) before querying `profiles`, and exposes role getters (`isSupervisor`, `isGerencia`, `isRrhh`, `isAprobador`, `isAdmin`, `isCoordinador`) that all treat `admin` as a superset.
 
-#### Offline System (Mobile only)
-- **OfflineManager**: Coordinates sync, connectivity detection, fallbacks
-- **OfflineDatabase**: Hive-based local storage
-- **Repositories**: EmpleadoRepository, SancionRepository for data access abstraction
-- **ConnectivityService**: Network status monitoring
+### Offline System (mobile only, `lib/core/offline/`)
+- **`OfflineDatabase`**: 4 Hive boxes — `empleados_offline`, `sanciones_offline`, `sync_queue`, `metadata`.
+- **Hive adapters are hand-written** in `offline_database.dart`: `EmpleadoModelAdapter` (`typeId = 0`) and `SancionModelAdapter` (`typeId = 1`). Both serialize via the model's `toMap()` / `fromMap()` as a Hive map — so adding a model field needs no adapter change, just `toMap`/`fromMap`.
+- **`OfflineManager`**: connectivity listener triggers `_processSyncQueue()`. Queued op types: `create_sancion`, `update_sancion`, `change_status`. Employee sync (`_syncEmpleados`) is a full refetch — incremental sync is a TODO.
+- **Repositories** (`EmpleadoRepository`, `SancionRepository`): the abstraction screens should use; each decides online-direct vs. cache+queue based on connectivity.
+- **`ConnectivityService`**: wraps `connectivity_plus`.
 
-#### State Management
-- Uses Provider pattern for state management
-- AuthProvider handles authentication state
-- Located in `lib/core/providers/`
+## Data Model
 
-### Data Models
-- **EmpleadoModel**: Employee data from separate Supabase project
-- **SancionModel**: Sanctions with signatures, images, approvals
-- **UserModel**: Authentication and user management
+### `empleados` (empleados-insevig, read-only)
+Keyed by **integer `cod`**, not UUID. Columns include `cod`, `es_activo`, `es_liquidado`, `es_suspendido`, `nomdep` (department), `nomcargo` (position). Cached into Hive on mobile at startup.
 
-### Key Features
-- Employee search and management
-- Sanction creation with digital signatures and photo capture
-- PDF generation and sharing
-- Image compression
-- Offline/online synchronization
-- Management approval workflows
+### `profiles` (sistema-sanciones-insevig)
+`id` (UUID PK, FK → `auth.users`), `email`, `full_name`, `role`, `department`, `is_active`. Standard Supabase Auth integration — **not** a table called `usuarios`. On sign-up, `AuthProvider.signUp` inserts the profile row with retry (up to 5 attempts) because `auth.uid()` lags briefly after user creation.
 
-## Database Setup
-The app connects to two Supabase projects:
-1. **empleados-insevig**: Employee data (read-only)
-2. **sistema-sanciones-insevig**: Sanctions data (read-write with auth)
+### `sanciones` (sistema-sanciones-insevig)
+`supervisor_id` (FK → `profiles.id`). `SancionService` reads with the supervisor name joined: `*, profiles!sanciones_supervisor_id_fkey(full_name)`.
 
-## Platform-Specific Notes
-- **Web**: Online-only, no Hive initialization, direct Supabase calls
-- **Mobile**: Full offline capabilities with Hive local storage
-- Check `kIsWeb` flag for platform-specific code paths
+Key `SancionModel` fields: `status`, `pendiente` (bool), `comentariosGerencia`, `comentariosRrhh`, `fechaRevision`, `reviewedBy`, `horasExtras` (only for `tipoSancion == 'HORAS EXTRAS'`). `id` self-generates a UUID v4 if not supplied.
 
-## Testing
-- Basic test setup in `test/widget_test.dart`
-- Run tests with `flutter test`
-- Add integration tests as needed for offline/online scenarios
+**Pagination**: PostgREST caps every request at 1000 rows. With 3000+ sanciones this silently dropped older records from the Historial view. All list reads in `SancionService` go through the `_fetchAllPaged()` helper (paginates with `.range()` until a short page). Any new `sanciones` list query must use it — plain `.select().order()` will truncate.
 
-## Dependencies
-Key dependencies include:
-- `supabase_flutter`: Backend API and auth
-- `hive` + `hive_flutter`: Local storage (mobile only)
-- `provider`: State management
-- `connectivity_plus`: Network status
-- `image_picker`, `signature`: Media capture
-- `pdf`, `printing`: Document generation
-- `image`: Image processing and compression
+### Sanction status lifecycle
+`borrador` → `enviado` → `aprobado` | `rechazado`
+- Gerencia acts on `enviado` (`canBeApprovedByGerencia`).
+- RRHH reviews after `aprobado` once `comentariosGerencia` is set (`canBeReviewedByRrhh`); RRHH can move it to `rechazado`.
+- `pendiente` is recomputed whenever `status` changes.
+- A discount code is **encoded inside `comentariosGerencia`** as `"D10% - free-text comment"`; `codigoDescuento` / `comentarioSinCodigo` getters parse it.
+
+### Roles & permissions
+Roles seen in code: `supervisor`, `coordinador`, `gerencia`, `rrhh`, `aprobador`, `admin` (CLAUDE's earlier list omitted `coordinador`; `hasPermission('supervisor')` accepts it). `UserModel.canCreateSanciones` / `canApprove` / `canViewAllSanciones` are the source of truth — route permission checks through `AuthProvider.hasPermission` or those getters, not string comparisons.
+
+## Known gotchas
+- **UUID validation before writing `sanciones`**: the last several commits fixed crashes from a non-UUID `supervisor_id`. `create_sancion_screen.dart` and `auth_provider.dart` both regex-check UUIDs before hitting Supabase. Preserve those guards; `supervisor_id` must come from `AuthProvider.currentUser!.id`.
+- `test/widget_test.dart` is stale boilerplate referencing a counter widget that does not exist — `flutter test` fails until it is replaced. There are no real tests.
+- `com.example.sistema_sanciones_insevig` Kotlin dir lingers alongside the real `com.insevig.sistema_sanciones_insevig` (applicationId, `minSdk 21`, `targetSdk 34`).
+
+## CI/CD
+- `.github/workflows/deploy.yml` runs on push to `main` and on PRs; the Pages **deploy** steps are gated to `refs/heads/main`.
+- Build command is `flutter build web --release --base-href "/sistema_sanciones_insevig/"` — no `--web-renderer` flag (removed in current Flutter).
+- Deployed at `https://<user>.github.io/sistema_sanciones_insevig/`. GitHub Pages source must be set to "GitHub Actions".
