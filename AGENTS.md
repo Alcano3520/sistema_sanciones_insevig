@@ -9,7 +9,6 @@
 ```bash
 flutter pub get
 flutter analyze
-flutter packages pub run build_runner build --delete-conflicting-outputs  # Hive adapters
 flutter build web --release --base-href "/sistema_sanciones_insevig/"
 ```
 
@@ -34,8 +33,14 @@ flutter build web --release --base-href "/sistema_sanciones_insevig/"
 
 ## CI/CD
 - GitHub Actions deploys web to GitHub Pages on push to `main`
-- Flutter version pinned to `3.32.5`, uses `--web-renderer html`
+- Flutter version pinned to `3.32.5`. No `--web-renderer` flag (removed in current Flutter)
 - Analysis step: `flutter analyze --fatal-infos` (non-blocking)
+
+## Módulo "Cambios de Puesto" (`lib/features/cambios_puesto/`)
+- Unifica dos apps legadas (Flask coordinador + Reflex RRHH, datos en Sheets) hacia esta app. Contexto completo: CLAUDE.md, sección propia, y `/home/alcano/Documentos/mis_proyecto/CAMBIOS_PUESTO_PROYEC1/HANDOFF_UNIFICACION_FLUTTER.md`.
+- Deliberadamente aislado — no toca `lib/core/` ni `lib/ui/`.
+- Mismo proyecto Supabase que sanciones. Tablas nuevas: `cambios_puesto`, `sec_turnos` (+ vista `sec_turnos_publico` sin sueldo para coordinadores), `coordinador_permisos`. Rol coordinador = fila en `coordinador_permisos`, no un valor de `profiles.role`.
+- Migración de ~9100 filas históricas de Google Sheets: bloqueada, falta acceso a la hoja.
 
 ## Testing
 - Default boilerplate test in `test/widget_test.dart` — does NOT match actual app (references a counter widget that doesn't exist). Would fail if run.
