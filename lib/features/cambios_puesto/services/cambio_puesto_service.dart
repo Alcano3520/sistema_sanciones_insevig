@@ -159,6 +159,31 @@ class CambioPuestoService {
     }
   }
 
+  /// Cambios del mismo período para el mismo empleado (por código, o por
+  /// cédula si el código es un placeholder tipo SIN_COD) -- usado por el
+  /// motor de horas para agrupar todos los tramos del mes.
+  Future<List<CambioPuestoModel>> getCambiosDelPeriodo({
+    required String periodo,
+    String? empleadoCod,
+    String? cedula,
+  }) async {
+    try {
+      final response = await _fetchAllPaged(
+        () => _supabase.from('cambios_puesto').select().eq('periodo', periodo).order('fecha_cambio'),
+      );
+      final todos = response.map((m) => CambioPuestoModel.fromMap(m)).toList();
+      if (empleadoCod == null && cedula == null) return todos;
+      return todos.where((c) {
+        final matchCod = empleadoCod != null && empleadoCod.isNotEmpty && c.empleadoCod == empleadoCod;
+        final matchCedula = cedula != null && cedula.isNotEmpty && c.cedula == cedula;
+        return matchCod || matchCedula;
+      }).toList();
+    } catch (e) {
+      print('❌ Error obteniendo cambios del período $periodo: $e');
+      return [];
+    }
+  }
+
   /// Todos los cambios (RRHH/gerencia).
   Future<List<CambioPuestoModel>> getTodos({bool soloPendientes = false}) async {
     try {

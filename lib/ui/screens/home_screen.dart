@@ -12,6 +12,9 @@ import '../../core/offline/offline_manager.dart';
 import 'create_sancion_screen.dart';
 import 'historial_sanciones_screen.dart';
 import '../widgets/empleado_search_field.dart';
+import '../../features/cambios_puesto/screens/historial_cambios_screen.dart';
+import '../../features/cambios_puesto/screens/rrhh_login_screen.dart';
+import '../../features/cambios_puesto/services/cambio_puesto_service.dart';
 
 /// Pantalla principal después del login
 /// 🔥 MEJORADA: Estadísticas por rol y manejo de pendientes
@@ -334,49 +337,74 @@ class _HomeScreenState extends State<HomeScreen> {
         PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert),
           onSelected: _handleMenuSelection,
-          itemBuilder: (context) => [
-            const PopupMenuItem(
-              value: 'refresh',
-              child: Row(
-                children: [
-                  Icon(Icons.refresh, size: 20),
-                  SizedBox(width: 8),
-                  Text('Actualizar'),
-                ],
+          itemBuilder: (context) {
+            final user = Provider.of<AuthProvider>(context, listen: false).currentUser;
+            return [
+              const PopupMenuItem(
+                value: 'refresh',
+                child: Row(
+                  children: [
+                    Icon(Icons.refresh, size: 20),
+                    SizedBox(width: 8),
+                    Text('Actualizar'),
+                  ],
+                ),
               ),
-            ),
-            const PopupMenuItem(
-              value: 'profile',
-              child: Row(
-                children: [
-                  Icon(Icons.person, size: 20),
-                  SizedBox(width: 8),
-                  Text('Mi Perfil'),
-                ],
+              const PopupMenuItem(
+                value: 'profile',
+                child: Row(
+                  children: [
+                    Icon(Icons.person, size: 20),
+                    SizedBox(width: 8),
+                    Text('Mi Perfil'),
+                  ],
+                ),
               ),
-            ),
-            const PopupMenuItem(
-              value: 'configuracion',
-              child: Row(
-                children: [
-                  Icon(Icons.settings, size: 20),
-                  SizedBox(width: 8),
-                  Text('Configuración'),
-                ],
+              const PopupMenuItem(
+                value: 'configuracion',
+                child: Row(
+                  children: [
+                    Icon(Icons.settings, size: 20),
+                    SizedBox(width: 8),
+                    Text('Configuración'),
+                  ],
+                ),
               ),
-            ),
-            const PopupMenuDivider(),
-            const PopupMenuItem(
-              value: 'logout',
-              child: Row(
-                children: [
-                  Icon(Icons.logout, size: 20, color: Colors.red),
-                  SizedBox(width: 8),
-                  Text('Cerrar Sesión', style: TextStyle(color: Colors.red)),
-                ],
+              if (user != null && user.role == 'supervisor')
+                const PopupMenuItem(
+                  value: 'cambios_puesto',
+                  child: Row(
+                    children: [
+                      Icon(Icons.swap_horiz, size: 20),
+                      SizedBox(width: 8),
+                      Text('Cambios de Puesto'),
+                    ],
+                  ),
+                ),
+              if (user != null && (user.isRrhh || user.isGerencia || user.isAdmin))
+                const PopupMenuItem(
+                  value: 'cambios_puesto_rrhh',
+                  child: Row(
+                    children: [
+                      Icon(Icons.fact_check_outlined, size: 20),
+                      SizedBox(width: 8),
+                      Text('Cambios de Puesto (RRHH)'),
+                    ],
+                  ),
+                ),
+              const PopupMenuDivider(),
+              const PopupMenuItem(
+                value: 'logout',
+                child: Row(
+                  children: [
+                    Icon(Icons.logout, size: 20, color: Colors.red),
+                    SizedBox(width: 8),
+                    Text('Cerrar Sesión', style: TextStyle(color: Colors.red)),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ];
+          },
         ),
       ],
     );
@@ -552,6 +580,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _getPendientesLabel(String role) {
     switch (role) {
       case 'supervisor':
+      case 'coordinador':
         return 'Por Corregir';
       case 'gerencia':
         return 'Por Aprobar';
@@ -566,6 +595,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _getPendientesTooltip(String role) {
     switch (role) {
       case 'supervisor':
+      case 'coordinador':
         return 'Borradores y rechazadas que debes corregir';
       case 'gerencia':
         return 'Sanciones enviadas esperando tu aprobación';
@@ -646,12 +676,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 16),
               _buildHelpItem('📋 Borradores',
-                  'Sanciones guardadas pero no enviadas${role == 'supervisor' ? ' (puedes editarlas)' : ''}'),
+                  'Sanciones guardadas pero no enviadas${role == 'supervisor' || role == 'coordinador' ? ' (puedes editarlas)' : ''}'),
               _buildHelpItem('📤 Enviadas',
                   'Sanciones enviadas a gerencia para aprobación'),
               _buildHelpItem('✅ Aprobadas', 'Sanciones aprobadas por gerencia'),
               _buildHelpItem('❌ Rechazadas',
-                  'Sanciones rechazadas${role == 'supervisor' ? ' (debes corregirlas)' : ''}'),
+                  'Sanciones rechazadas${role == 'supervisor' || role == 'coordinador' ? ' (debes corregirlas)' : ''}'),
               const Divider(),
               _buildHelpItem('⚠️ ${_getPendientesLabel(role)}',
                   _getPendientesTooltip(role),
@@ -702,6 +732,8 @@ class _HomeScreenState extends State<HomeScreen> {
     switch (role) {
       case 'supervisor':
         return 'Supervisor';
+      case 'coordinador':
+        return 'Coordinador';
       case 'gerencia':
         return 'Gerencia';
       case 'rrhh':
@@ -1091,7 +1123,46 @@ class _HomeScreenState extends State<HomeScreen> {
       case 'logout':
         _logout();
         break;
+      case 'cambios_puesto':
+        _abrirCambiosPuesto();
+        break;
+      case 'cambios_puesto_rrhh':
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const RrhhLoginScreen()),
+        );
+        break;
     }
+  }
+
+  /// Abre el módulo de Cambios de Puesto para el coordinador actual, si
+  /// tiene permiso activo en `coordinador_permisos`. No bloquea ni rompe
+  /// nada del módulo de sanciones si el usuario no es coordinador -- solo
+  /// avisa y no navega.
+  Future<void> _abrirCambiosPuesto() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final user = authProvider.currentUser;
+    if (user == null) return;
+
+    final permiso = await CambioPuestoService().getPermisoDeCoordinador(user.id);
+    if (!mounted) return;
+
+    if (permiso == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No tienes acceso al módulo de Cambios de Puesto')),
+      );
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HistorialCambiosScreen(
+          profileId: user.id,
+          supervisorNombreLegado: permiso.supervisorNombreLegado,
+        ),
+      ),
+    );
   }
 
   // Método para mostrar la configuración
