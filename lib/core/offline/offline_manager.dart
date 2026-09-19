@@ -588,7 +588,14 @@ class OfflineManager {
     }
   }
 
-  /// Procesar cola de sincronización
+  /// Máximo de reintentos antes de descartar una operación de la cola.
+  static const int _maxSyncAttempts = 5;
+
+  /// Procesar cola de sincronización.
+  /// Cada operación se elimina INDIVIDUALMENTE al sincronizarse con éxito.
+  /// Antes se usaba `clearSyncQueue()` (vacía toda la cola) apenas UNA
+  /// operación tenía éxito, lo que borraba también las que habían fallado
+  /// o quedado pendientes -- pérdida de datos real en producción.
   Future<void> _processSyncQueue() async {
     try {
       final pendingOperations = _db.getPendingSyncOperations();
@@ -602,21 +609,32 @@ class OfflineManager {
           '🔄 Procesando ${pendingOperations.length} operaciones pendientes...');
 
       int successCount = 0;
+      int failedCount = 0;
       for (var operation in pendingOperations) {
+        final key = operation['_key'] as String?;
         try {
           await _processSingleOperation(operation);
           successCount++;
+          if (key != null) {
+            await _db.removeSyncQueueItem(key);
+          }
         } catch (e) {
+          failedCount++;
           print('❌ Error procesando operación: $e');
+          if (key != null) {
+            final attempts = await _db.incrementSyncAttempts(key);
+            if (attempts >= _maxSyncAttempts) {
+              print(
+                  '⚠️ Operación descartada tras $attempts intentos fallidos: ${operation['operation']}');
+              await _db.removeSyncQueueItem(key);
+            }
+          }
           // Continuar con la siguiente operación
         }
       }
 
-      // Si al menos una operación fue exitosa, limpiar cola
-      if (successCount > 0) {
-        await _db.clearSyncQueue();
-        print('✅ $successCount operaciones sincronizadas exitosamente');
-      }
+      print(
+          '✅ $successCount operaciones sincronizadas, $failedCount fallidas (se reintentarán)');
     } catch (e) {
       print('❌ Error procesando cola de sync: $e');
     }
@@ -636,8 +654,25 @@ class OfflineManager {
       case 'update_sancion':
         await _syncUpdateSancion(data);
         break;
+      case 'aprobar_gerencia':
+        await _syncAprobarGerencia(data);
+        break;
+      case 'revision_rrhh':
+        await _syncRevisionRrhh(data);
+        break;
+      case 'change_status':
+        await _syncChangeStatus(data);
+        break;
+      case 'toggle_pendiente':
+        await _syncTogglePendiente(data);
+        break;
+      case 'delete_sancion':
+        await _syncDeleteSancion(data);
+        break;
       default:
-        print('⚠️ Operación no reconocida: $operationType');
+        // 🔥 Antes esto NO lanzaba error: la operación se daba por exitosa
+        // sin haber sincronizado nada y luego se borraba de la cola.
+        throw Exception('Operación no reconocida: $operationType');
     }
   }
 
@@ -682,6 +717,102 @@ class OfflineManager {
       }
     } catch (e) {
       print('❌ Error sincronizando actualización: $e');
+      rethrow;
+    }
+  }
+
+  /// Sincronizar aprobación de gerencia con código de descuento
+  Future<void> _syncAprobarGerencia(Map<String, dynamic> data) async {
+    final sancionId = data['sancion_id'] as String;
+    try {
+      final ok = await SancionService().aprobarConCodigoGerencia(
+        sancionId,
+        data['codigo'] as String,
+        data['comentarios'] as String,
+        data['reviewed_by'] as String,
+      );
+      if (!ok) {
+        throw Exception('aprobarConCodigoGerencia devolvió false');
+      }
+      print('✅ Aprobación gerencia sincronizada: $sancionId');
+    } catch (e) {
+      print('❌ Error sincronizando aprobación gerencia: $e');
+      rethrow;
+    }
+  }
+
+  /// Sincronizar revisión de RRHH
+  Future<void> _syncRevisionRrhh(Map<String, dynamic> data) async {
+    final sancionId = data['sancion_id'] as String;
+    try {
+      final ok = await SancionService().revisionRrhh(
+        sancionId,
+        data['accion'] as String,
+        data['comentarios_rrhh'] as String,
+        data['reviewed_by'] as String,
+        nuevosComentariosGerencia:
+            data['nuevos_comentarios_gerencia'] as String?,
+      );
+      if (!ok) {
+        throw Exception('revisionRrhh devolvió false');
+      }
+      print('✅ Revisión RRHH sincronizada: $sancionId');
+    } catch (e) {
+      print('❌ Error sincronizando revisión RRHH: $e');
+      rethrow;
+    }
+  }
+
+  /// Sincronizar cambio de status
+  Future<void> _syncChangeStatus(Map<String, dynamic> data) async {
+    final sancionId = data['sancion_id'] as String;
+    try {
+      final ok = await SancionService().changeStatus(
+        sancionId,
+        data['new_status'] as String,
+        comentarios: data['comentarios'] as String?,
+        reviewedBy: data['reviewed_by'] as String?,
+      );
+      if (!ok) {
+        throw Exception('changeStatus devolvió false');
+      }
+      print('✅ Cambio de status sincronizado: $sancionId');
+    } catch (e) {
+      print('❌ Error sincronizando cambio de status: $e');
+      rethrow;
+    }
+  }
+
+  /// Sincronizar toggle de pendiente
+  Future<void> _syncTogglePendiente(Map<String, dynamic> data) async {
+    final sancionId = data['sancion_id'] as String;
+    try {
+      final ok = await SancionService().togglePendiente(
+        sancionId,
+        data['pendiente'] as bool,
+      );
+      if (!ok) {
+        throw Exception('togglePendiente devolvió false');
+      }
+      print('✅ Toggle pendiente sincronizado: $sancionId');
+    } catch (e) {
+      print('❌ Error sincronizando toggle pendiente: $e');
+      rethrow;
+    }
+  }
+
+  /// Sincronizar eliminación de sanción
+  Future<void> _syncDeleteSancion(Map<String, dynamic> data) async {
+    final sancionId = data['sancion_id'] as String;
+    try {
+      final ok = await SancionService().deleteSancion(sancionId);
+      if (!ok) {
+        throw Exception('deleteSancion devolvió false');
+      }
+      await _db.deleteSancion(sancionId);
+      print('✅ Eliminación de sanción sincronizada: $sancionId');
+    } catch (e) {
+      print('❌ Error sincronizando eliminación: $e');
       rethrow;
     }
   }

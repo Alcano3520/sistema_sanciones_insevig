@@ -434,7 +434,12 @@ class OfflineDatabase {
     }
   }
 
-  /// Obtener operaciones pendientes de sync
+  /// Obtener operaciones pendientes de sync.
+  /// Cada mapa incluye `_key` (la key real de Hive) para poder borrar/
+  /// reintentar esa operación puntual con [removeSyncQueueItem] --
+  /// antes se perdía esa referencia y la única forma de "limpiar" la cola
+  /// era vaciarla entera con [clearSyncQueue], perdiendo también las
+  /// operaciones que habían fallado.
   List<Map<String, dynamic>> getPendingSyncOperations() {
     if (kIsWeb || !_isInitialized) return [];
 
@@ -444,10 +449,12 @@ class OfflineDatabase {
 
       final operations = <Map<String, dynamic>>[];
 
-      for (var value in box.values) {
+      for (var key in box.keys) {
+        final value = box.get(key);
         if (value is Map) {
-          // Convertir a Map<String, dynamic>
-          operations.add(Map<String, dynamic>.from(value));
+          final operation = Map<String, dynamic>.from(value);
+          operation['_key'] = key.toString();
+          operations.add(operation);
         }
       }
 
@@ -459,7 +466,55 @@ class OfflineDatabase {
     }
   }
 
-  /// Limpiar cola de sync
+  /// Eliminar UNA operación puntual de la cola (tras sincronizarla con
+  /// éxito, o al descartarla por superar el máximo de reintentos). A
+  /// diferencia de [clearSyncQueue], no toca el resto de la cola.
+  Future<bool> removeSyncQueueItem(String key) async {
+    if (kIsWeb || !_isInitialized) return false;
+
+    try {
+      final box = syncQueueBox;
+      if (box == null) return false;
+
+      await box.delete(key);
+      await box.flush();
+      return true;
+    } catch (e) {
+      print('❌ Error eliminando operación $key de la cola: $e');
+      return false;
+    }
+  }
+
+  /// Incrementar el contador de intentos fallidos de una operación y
+  /// devolver el nuevo total (para que quien llama decida si reintentar
+  /// o descartarla).
+  Future<int> incrementSyncAttempts(String key) async {
+    if (kIsWeb || !_isInitialized) return 0;
+
+    try {
+      final box = syncQueueBox;
+      if (box == null) return 0;
+
+      final value = box.get(key);
+      if (value is! Map) return 0;
+
+      final item = Map<String, dynamic>.from(value);
+      final attempts = ((item['attempts'] as int?) ?? 0) + 1;
+      item['attempts'] = attempts;
+
+      await box.put(key, item);
+      await box.flush();
+      return attempts;
+    } catch (e) {
+      print('❌ Error actualizando intentos de $key: $e');
+      return 0;
+    }
+  }
+
+  /// Limpiar TODA la cola de sync de una sola vez (ej. botón de debug
+  /// "resetear cola"). El flujo normal de sincronización ya NO usa esto
+  /// para no descartar operaciones pendientes junto con las exitosas --
+  /// ver [removeSyncQueueItem].
   Future<bool> clearSyncQueue() async {
     if (kIsWeb || !_isInitialized) return false;
 

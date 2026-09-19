@@ -49,7 +49,7 @@ flutter build apk
 ### Offline System (mobile only, `lib/core/offline/`)
 - **`OfflineDatabase`**: 4 Hive boxes — `empleados_offline`, `sanciones_offline`, `sync_queue`, `metadata`.
 - **Hive adapters are hand-written** in `offline_database.dart`: `EmpleadoModelAdapter` (`typeId = 0`) and `SancionModelAdapter` (`typeId = 1`). Both serialize via the model's `toMap()` / `fromMap()` as a Hive map — so adding a model field needs no adapter change, just `toMap`/`fromMap`.
-- **`OfflineManager`**: connectivity listener triggers `_processSyncQueue()`. Queued op types: `create_sancion`, `update_sancion`, `change_status`. Employee sync (`_syncEmpleados`) is a full refetch — incremental sync is a TODO.
+- **`OfflineManager`**: connectivity listener triggers `_processSyncQueue()`. Queued op types: `create_sancion`, `update_sancion`, `aprobar_gerencia`, `revision_rrhh`, `change_status`, `toggle_pendiente`, `delete_sancion` — each has a dedicated `_syncXxx` handler that calls the matching `SancionService` method and **must `throw`/`rethrow` on any failure** (including a `false` return from a service method), since `_processSyncQueue()` only removes a queue item once its handler succeeds; a handler that swallows an error causes silent data loss. Failed items are retried (with an attempt counter) up to `_maxSyncAttempts` before being dropped. Employee sync (`_syncEmpleados`) is a full refetch — incremental sync is a TODO.
 - **Repositories** (`EmpleadoRepository`, `SancionRepository`): the abstraction screens should use; each decides online-direct vs. cache+queue based on connectivity.
 - **`ConnectivityService`**: wraps `connectivity_plus`.
 
