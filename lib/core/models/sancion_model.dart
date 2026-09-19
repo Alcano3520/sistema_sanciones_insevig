@@ -262,34 +262,44 @@ class SancionModel {
   /// ✅ NUEVO: Verificar si puede ser revisada por RRHH
   bool get canBeReviewedByRrhh => status == 'aprobado' && comentariosGerencia != null;
 
-  /// ✅ NUEVO: Obtener código de descuento si existe
+  /// ✅ NUEVO: Obtener código de descuento si existe.
+  /// Formato real tal como lo escribe `CodigoDescuentoDialog`:
+  /// "D10%|comentario libre" (separador `|`, no " - ").
   String? get codigoDescuento {
     if (comentariosGerencia == null) return null;
-    
+
     final comentario = comentariosGerencia!;
     if (comentario.startsWith('D') && comentario.contains('%')) {
-      final partes = comentario.split(' - ');
-      if (partes.isNotEmpty) {
-        return partes[0]; // Devolver solo el código (ej: "D10%")
-      }
+      return comentario.split('|').first; // Solo el código (ej: "D10%")
     }
-    
+
     return null;
   }
 
-  /// ✅ NUEVO: Obtener comentario sin código
+  /// ✅ NUEVO: Obtener comentario sin código (ver formato en [codigoDescuento]).
   String? get comentarioSinCodigo {
     if (comentariosGerencia == null) return null;
-    
+
     final comentario = comentariosGerencia!;
-    if (comentario.contains(' - ')) {
-      final partes = comentario.split(' - ');
-      if (partes.length > 1) {
-        return partes.sublist(1).join(' - '); // Todo después del primer " - "
-      }
+    if (comentario.contains('|')) {
+      final partes = comentario.split('|');
+      return partes.length > 1 ? partes.sublist(1).join('|') : '';
     }
-    
+
     return comentario; // Si no tiene formato de código, devolver completo
+  }
+
+  /// Si la sanción tiene un código de descuento salarial aplicado (formato "D<N>%").
+  bool get tieneDescuento => codigoDescuento != null;
+
+  /// Porcentaje numérico del descuento (ej. "D10%" -> 10.0), o null si no
+  /// aplica descuento o el código no se pudo parsear.
+  double? get porcentajeDescuento {
+    final codigo = codigoDescuento;
+    if (codigo == null) return null;
+    final match = RegExp(r'D(\d+(?:\.\d+)?)%').firstMatch(codigo);
+    if (match == null) return null;
+    return double.tryParse(match.group(1)!);
   }
 
   /// 🔧 ACTUALIZADO: Crear copia con modificaciones (incluye supervisorName)

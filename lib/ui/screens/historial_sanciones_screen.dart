@@ -1233,6 +1233,8 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
       },
     );
 
+    if (!mounted) return;
+
     if (dateRange != null) {
       final sancionesEnRango = _sanciones.where((sancion) {
         return sancion.fecha
@@ -1306,7 +1308,8 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
       _showReportePDFDialog(pdfBytes, filename, sanciones.length);
     } catch (e) {
       // Cerrar indicador si está abierto
-      if (mounted) Navigator.pop(context);
+      if (!mounted) return;
+      Navigator.pop(context);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -1459,6 +1462,7 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
         );
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('❌ Error guardando reporte: $e'),
@@ -1489,6 +1493,7 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
         );
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('❌ Error compartiendo reporte: $e'),

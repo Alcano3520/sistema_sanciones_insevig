@@ -826,6 +826,8 @@ ID: ${_sancion.id}
     final isApproval = newStatus == 'aprobado';
     final controller = TextEditingController();
 
+    // .then(...) dispone el controller sin importar cómo se cierre el
+    // diálogo (botón, tap fuera, o back) -- antes quedaba huérfano.
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -859,7 +861,7 @@ ID: ${_sancion.id}
           ),
         ],
       ),
-    );
+    ).then((_) => controller.dispose());
   }
 
   Future<void> _confirmarCambioStatus(
@@ -990,6 +992,7 @@ ID: ${_sancion.id}
           _sancion = sancionActualizada;
         });
 
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('✅ Sanción actualizada'),
@@ -998,6 +1001,7 @@ ID: ${_sancion.id}
         );
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('❌ Error actualizando: $e'),

@@ -1227,6 +1227,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () async {
                   Navigator.pop(context);
                   final success = await OfflineManager.instance.syncNow();
+                  if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(success
@@ -1374,6 +1375,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       setState(() => _lastTestValue = testId);
 
+      if (!mounted) return;
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
@@ -1402,7 +1404,9 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: () async {
                 await box.delete('test_key');
                 await box.flush();
+                if (!mounted) return;
                 setState(() => _lastTestValue = null);
+                if (!context.mounted) return;
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
@@ -1422,6 +1426,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     } catch (e) {
       print('❌ Error en test de persistencia: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('❌ Error: $e'),
