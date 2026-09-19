@@ -21,6 +21,9 @@ class SancionModel {
   final String? fotoUrl;
   final String? firmaPath;
   final int? horasExtras; // Solo para HORAS EXTRAS
+  final bool aplicaDescuento10; // Marca de "Falta del 10%" al registrar
+  final bool esFrancoTrabajado; // Marca de novedad "Franco Trabajado"
+  final int? horasFrancos; // Obligatorio si esFrancoTrabajado == true (8/9/12)
   final String status;
   final String? comentariosGerencia;
   final String? comentariosRrhh;
@@ -47,6 +50,9 @@ class SancionModel {
     this.fotoUrl,
     this.firmaPath,
     this.horasExtras,
+    this.aplicaDescuento10 = false,
+    this.esFrancoTrabajado = false,
+    this.horasFrancos,
     this.status = 'borrador',
     this.comentariosGerencia,
     this.comentariosRrhh,
@@ -93,6 +99,9 @@ class SancionModel {
       fotoUrl: map['foto_url'],
       firmaPath: map['firma_path'],
       horasExtras: map['horas_extras'],
+      aplicaDescuento10: map['aplica_descuento_10'] ?? false,
+      esFrancoTrabajado: map['es_franco_trabajado'] ?? false,
+      horasFrancos: map['horas_francos'],
       status: map['status'] ?? 'borrador',
       comentariosGerencia: map['comentarios_gerencia'],
       comentariosRrhh: map['comentarios_rrhh'],
@@ -125,6 +134,9 @@ class SancionModel {
       'foto_url': fotoUrl,
       'firma_path': firmaPath,
       'horas_extras': horasExtras,
+      'aplica_descuento_10': aplicaDescuento10,
+      'es_franco_trabajado': esFrancoTrabajado,
+      'horas_francos': horasFrancos,
       'status': status,
       'comentarios_gerencia': comentariosGerencia,
       'comentarios_rrhh': comentariosRrhh,
@@ -320,6 +332,9 @@ class SancionModel {
     String? fotoUrl,
     String? firmaPath,
     int? horasExtras,
+    bool? aplicaDescuento10,
+    bool? esFrancoTrabajado,
+    int? horasFrancos,
     String? status,
     String? comentariosGerencia,
     String? comentariosRrhh,
@@ -346,6 +361,9 @@ class SancionModel {
       fotoUrl: fotoUrl ?? this.fotoUrl,
       firmaPath: firmaPath ?? this.firmaPath,
       horasExtras: horasExtras ?? this.horasExtras,
+      aplicaDescuento10: aplicaDescuento10 ?? this.aplicaDescuento10,
+      esFrancoTrabajado: esFrancoTrabajado ?? this.esFrancoTrabajado,
+      horasFrancos: horasFrancos ?? this.horasFrancos,
       status: status ?? this.status,
       comentariosGerencia: comentariosGerencia ?? this.comentariosGerencia,
       comentariosRrhh: comentariosRrhh ?? this.comentariosRrhh,

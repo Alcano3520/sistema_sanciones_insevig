@@ -43,6 +43,10 @@ class _CreateSancionScreenState extends State<CreateSancionScreen> {
   TimeOfDay _hora = TimeOfDay.now();
   File? _fotoSeleccionada;
   int? _horasExtras;
+  bool _aplicaDescuento10 = false;
+  bool _esFrancoTrabajado = false;
+  int? _horasFrancos;
+  static const List<int> _opcionesHorasFrancos = [8, 9, 12];
   // 📥 REMOVIDO: bool _pendiente ya que se calcula automáticamente
   bool _isLoading = false;
   bool _isProcessingImage = false; // 🆕 Para mostrar estado de compresión
@@ -313,6 +317,13 @@ class _CreateSancionScreenState extends State<CreateSancionScreen> {
 
                     const SizedBox(height: 16),
 
+                    // 🆕 Falta del 10% / Franco Trabajado
+                    _buildDescuento10Switch(),
+                    const SizedBox(height: 8),
+                    _buildFrancoTrabajadoSection(),
+
+                    const SizedBox(height: 16),
+
                     // Observaciones (como tu TextInput multilínea de Kivy)
                     _buildTextField(
                       controller: _observacionesController,
@@ -555,6 +566,72 @@ class _CreateSancionScreenState extends State<CreateSancionScreen> {
     } else {
       _horasExtras = null;
     }
+  }
+
+  Widget _buildDescuento10Switch() {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: SwitchListTile(
+        value: _aplicaDescuento10,
+        onChanged: (value) => setState(() => _aplicaDescuento10 = value),
+        activeColor: const Color(0xFF1E3A8A),
+        title: const Text('Falta del 10%'),
+        subtitle: const Text('Marcar si esta sanción aplica descuento del 10%'),
+        secondary: const Icon(Icons.percent, color: Color(0xFF1E3A8A)),
+      ),
+    );
+  }
+
+  Widget _buildFrancoTrabajadoSection() {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          SwitchListTile(
+            value: _esFrancoTrabajado,
+            onChanged: (value) {
+              setState(() {
+                _esFrancoTrabajado = value;
+                if (!value) _horasFrancos = null;
+              });
+            },
+            activeColor: const Color(0xFF1E3A8A),
+            title: const Text('Franco Trabajado'),
+            subtitle: const Text('Marcar si la novedad es un franco trabajado'),
+            secondary: const Icon(Icons.event_available, color: Color(0xFF1E3A8A)),
+          ),
+          if (_esFrancoTrabajado)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: DropdownButtonFormField<int>(
+                value: _horasFrancos,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Horas del franco trabajado *',
+                  prefixIcon: Icon(Icons.access_time, color: Color(0xFF1E3A8A)),
+                  border: OutlineInputBorder(),
+                ),
+                items: _opcionesHorasFrancos
+                    .map((h) => DropdownMenuItem(value: h, child: Text('$h horas')))
+                    .toList(),
+                onChanged: (value) => setState(() => _horasFrancos = value),
+                validator: (value) {
+                  if (_esFrancoTrabajado && value == null) {
+                    return 'Selecciona las horas del franco trabajado';
+                  }
+                  return null;
+                },
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   void _showHorasExtrasDialog() {
@@ -1076,6 +1153,12 @@ class _CreateSancionScreenState extends State<CreateSancionScreen> {
       return;
     }
 
+    // ✅ Validación estricta: no se guarda un franco trabajado sin horas.
+    if (_esFrancoTrabajado && _horasFrancos == null) {
+      _mostrarError('Debes seleccionar las horas del franco trabajado');
+      return;
+    }
+
     setState(() => _isLoading = true);
 
     try {
@@ -1119,6 +1202,9 @@ class _CreateSancionScreenState extends State<CreateSancionScreen> {
                 : _observacionesAdicionalesController.text.trim(),
         pendiente: isPendiente,
         horasExtras: _horasExtras,
+        aplicaDescuento10: _aplicaDescuento10,
+        esFrancoTrabajado: _esFrancoTrabajado,
+        horasFrancos: _esFrancoTrabajado ? _horasFrancos : null,
         status: status,
       );
 
