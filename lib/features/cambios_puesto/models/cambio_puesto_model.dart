@@ -109,6 +109,10 @@ class CambioPuestoModel {
   bool get esMotivoCambio => motivosCambio.contains(motivo);
   bool get requiereCalculoHoras => esMotivoCambio;
 
+  /// Parsea una fila de `Cambios_nov_cambios` (proyecto empleados-insevig,
+  /// nombres de columna ORIGINALES del sistema legado -- puesto_*_cod/nom,
+  /// turno_anterior/turno_nuevo -- no los renombrados que usamos en el
+  /// snapshot histórico `cambios_puesto`).
   factory CambioPuestoModel.fromMap(Map<String, dynamic> map) {
     return CambioPuestoModel(
       id: map['id'] as int?,
@@ -121,12 +125,12 @@ class CambioPuestoModel {
       fechaCambio: map['fecha_cambio'] != null
           ? DateTime.parse(map['fecha_cambio'] as String)
           : DateTime.now(),
-      turnoAnteriorCod: map['turno_anterior_cod'] as String?,
-      departamentoAnterior: map['departamento_anterior'] as String?,
-      turnoAnteriorTexto: map['turno_anterior_texto'] as String?,
-      turnoNuevoCod: map['turno_nuevo_cod'] as String?,
-      departamentoNuevo: map['departamento_nuevo'] as String?,
-      turnoNuevoTexto: map['turno_nuevo_texto'] as String?,
+      turnoAnteriorCod: map['puesto_anterior_cod'] as String?,
+      departamentoAnterior: map['puesto_anterior_nom'] as String?,
+      turnoAnteriorTexto: map['turno_anterior'] as String?,
+      turnoNuevoCod: map['puesto_nuevo_cod'] as String?,
+      departamentoNuevo: map['puesto_nuevo_nom'] as String?,
+      turnoNuevoTexto: map['turno_nuevo'] as String?,
       motivo: map['motivo'] as String? ?? '',
       observaciones: map['observaciones'] as String?,
       procesado: map['procesado'] as bool? ?? false,

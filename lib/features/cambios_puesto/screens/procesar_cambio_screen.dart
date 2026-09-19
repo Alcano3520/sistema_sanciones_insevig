@@ -11,8 +11,14 @@ import '../logic/fuzzy_match.dart' show sugerirSecciones;
 class ProcesarCambioScreen extends StatefulWidget {
   final CambioPuestoModel cambio;
   final String procesadoPor;
+  final String procesadoRol;
 
-  const ProcesarCambioScreen({super.key, required this.cambio, required this.procesadoPor});
+  const ProcesarCambioScreen({
+    super.key,
+    required this.cambio,
+    required this.procesadoPor,
+    this.procesadoRol = 'rrhh',
+  });
 
   @override
   State<ProcesarCambioScreen> createState() => _ProcesarCambioScreenState();
@@ -57,6 +63,8 @@ class _ProcesarCambioScreenState extends State<ProcesarCambioScreen> {
         periodo: widget.cambio.periodo,
         empleadoCod: widget.cambio.empleadoCod,
         cedula: widget.cambio.cedula,
+        rrhhUsername: widget.procesadoPor,
+        rrhhRol: widget.procesadoRol,
       );
 
       if (!mounted) return;
@@ -115,6 +123,8 @@ class _ProcesarCambioScreenState extends State<ProcesarCambioScreen> {
       periodo: widget.cambio.periodo,
       empleadoCod: widget.cambio.empleadoCod,
       cedula: widget.cambio.cedula,
+      rrhhUsername: widget.procesadoPor,
+      rrhhRol: widget.procesadoRol,
     );
     _recalcular(delPeriodo);
   }

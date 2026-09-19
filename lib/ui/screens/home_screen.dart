@@ -840,6 +840,23 @@ class _HomeScreenState extends State<HomeScreen> {
                   'Buscar empleados',
                   () => _searchEmployees(),
                 ),
+                if (user.role == 'supervisor')
+                  _buildActionCard(
+                    '🔄',
+                    'Cambios de Puesto',
+                    'Registrar / ver mis cambios',
+                    () => _abrirCambiosPuesto(),
+                  ),
+                if (user.isRrhh || user.isGerencia || user.isAdmin)
+                  _buildActionCard(
+                    '✅',
+                    'Cambios de Puesto',
+                    'Procesar (RRHH)',
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const RrhhLoginScreen()),
+                    ),
+                  ),
               ],
             ),
           ],

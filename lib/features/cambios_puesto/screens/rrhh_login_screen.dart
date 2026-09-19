@@ -47,7 +47,10 @@ class _RrhhLoginScreenState extends State<RrhhLoginScreen> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => RrhhDashboardScreen(procesadoPor: usuario['username'] as String),
+        builder: (_) => RrhhDashboardScreen(
+          procesadoPor: usuario['username'] as String,
+          procesadoRol: (usuario['rol'] as String?) ?? 'rrhh',
+        ),
       ),
     );
   }

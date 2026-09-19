@@ -37,10 +37,10 @@ flutter build web --release --base-href "/sistema_sanciones_insevig/"
 - Analysis step: `flutter analyze --fatal-infos` (non-blocking)
 
 ## Módulo "Cambios de Puesto" (`lib/features/cambios_puesto/`)
-- Unifica dos apps legadas (Flask coordinador + Reflex RRHH, datos en Sheets) hacia esta app. Contexto completo: CLAUDE.md, sección propia, y `/home/alcano/Documentos/mis_proyecto/CAMBIOS_PUESTO_PROYEC1/HANDOFF_UNIFICACION_FLUTTER.md`.
-- Deliberadamente aislado — no toca `lib/core/` ni `lib/ui/`.
-- Mismo proyecto Supabase que sanciones. Tablas nuevas: `cambios_puesto`, `sec_turnos` (+ vista `sec_turnos_publico` sin sueldo para coordinadores), `coordinador_permisos`. Rol coordinador = fila en `coordinador_permisos`, no un valor de `profiles.role`.
-- Migración de ~9100 filas históricas de Google Sheets: bloqueada, falta acceso a la hoja.
+- Unifica dos apps legadas EN PRODUCCIÓN (Flask coordinador en Render, Reflex RRHH en NAS) hacia esta app. Contexto: CLAUDE.md sección propia (más detallada y actualizada), y `/home/alcano/Documentos/mis_proyecto/CAMBIOS_PUESTO_PROYEC1/HANDOFF_UNIFICACION_FLUTTER.md` (puede estar desactualizado).
+- Deliberadamente aislado — solo toca `lib/ui/screens/home_screen.dart` (punto de entrada al menú, ~15 líneas aditivas).
+- **Datos reales en `Cambios_nov_cambios` (proyecto `empleados-insevig`)**, NO en `cambios_puesto` (sistema-sanciones-insevig; esa es un snapshot congelado, no una fuente viva) ni en Google Sheets (congelado como respaldo). Acceso vía la Edge Function `cambios-puesto` (desplegada en empleados-insevig, RLS de esa tabla no permite cliente directo) — `CambioPuestoService` le pega por HTTP, nunca a la tabla.
+- `sec_turnos`/`sec_turnos_publico`/`coordinador_permisos` sí siguen en sistema-sanciones-insevig (propios de la UI de esta app). Rol coordinador = fila en `coordinador_permisos` + `Cambios_nov_usuarios`, no un valor de `profiles.role`.
 
 ## Testing
 - Default boilerplate test in `test/widget_test.dart` — does NOT match actual app (references a counter widget that doesn't exist). Would fail if run.

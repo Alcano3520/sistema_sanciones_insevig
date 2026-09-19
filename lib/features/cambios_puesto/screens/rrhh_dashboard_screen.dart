@@ -6,8 +6,9 @@ import 'procesar_cambio_screen.dart';
 /// Dashboard de RRHH: cambios de puesto/novedades pendientes de procesar.
 class RrhhDashboardScreen extends StatefulWidget {
   final String procesadoPor;
+  final String procesadoRol;
 
-  const RrhhDashboardScreen({super.key, required this.procesadoPor});
+  const RrhhDashboardScreen({super.key, required this.procesadoPor, this.procesadoRol = 'rrhh'});
 
   @override
   State<RrhhDashboardScreen> createState() => _RrhhDashboardScreenState();
@@ -49,7 +50,11 @@ class _RrhhDashboardScreenState extends State<RrhhDashboardScreen>
   Future<void> _cargar() async {
     setState(() => _cargando = true);
     try {
-      final pendientes = await _service.getTodos(soloPendientes: true);
+      final pendientes = await _service.getTodos(
+        soloPendientes: true,
+        rrhhUsername: widget.procesadoPor,
+        rrhhRol: widget.procesadoRol,
+      );
       if (!mounted) return;
       setState(() {
         _pendientes = pendientes;
@@ -94,7 +99,11 @@ class _RrhhDashboardScreenState extends State<RrhhDashboardScreen>
     setState(() => _procesandoLote = true);
     var exitosos = 0;
     for (final id in _seleccionados.toList()) {
-      final ok = await _service.procesarCambio(id, procesadoPor: widget.procesadoPor);
+      final ok = await _service.procesarCambio(
+        id,
+        procesadoPor: widget.procesadoPor,
+        procesadoRol: widget.procesadoRol,
+      );
       if (ok) exitosos++;
     }
     if (!mounted) return;
@@ -110,7 +119,11 @@ class _RrhhDashboardScreenState extends State<RrhhDashboardScreen>
     final procesado = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => ProcesarCambioScreen(cambio: cambio, procesadoPor: widget.procesadoPor),
+        builder: (_) => ProcesarCambioScreen(
+          cambio: cambio,
+          procesadoPor: widget.procesadoPor,
+          procesadoRol: widget.procesadoRol,
+        ),
       ),
     );
     if (procesado == true) _cargar();
