@@ -100,7 +100,10 @@ class _RevisionRrhhDialogState extends State<RevisionRrhhDialog> {
                         children: [
                           Icon(Icons.check_circle, color: Colors.green, size: 20),
                           SizedBox(width: 8),
-                          Text('Confirmar decisión gerencia'),
+                          Flexible(
+                            child: Text('Confirmar decisión gerencia',
+                                overflow: TextOverflow.ellipsis),
+                          ),
                         ],
                       ),
                     ),
@@ -110,7 +113,10 @@ class _RevisionRrhhDialogState extends State<RevisionRrhhDialog> {
                         children: [
                           Icon(Icons.edit, color: Colors.blue, size: 20),
                           SizedBox(width: 8),
-                          Text('Modificar código/comentarios gerencia'),
+                          Flexible(
+                            child: Text('Modificar código/comentarios gerencia',
+                                overflow: TextOverflow.ellipsis),
+                          ),
                         ],
                       ),
                     ),
@@ -120,7 +126,10 @@ class _RevisionRrhhDialogState extends State<RevisionRrhhDialog> {
                         children: [
                           Icon(Icons.cancel, color: Colors.red, size: 20),
                           SizedBox(width: 8),
-                          Text('Anular y rechazar sanción'),
+                          Flexible(
+                            child: Text('Anular y rechazar sanción',
+                                overflow: TextOverflow.ellipsis),
+                          ),
                         ],
                       ),
                     ),
@@ -130,7 +139,10 @@ class _RevisionRrhhDialogState extends State<RevisionRrhhDialog> {
                         children: [
                           Icon(Icons.assignment_turned_in, color: Colors.orange, size: 20),
                           SizedBox(width: 8),
-                          Text('Procesar sin cambios'),
+                          Flexible(
+                            child: Text('Procesar sin cambios',
+                                overflow: TextOverflow.ellipsis),
+                          ),
                         ],
                       ),
                     ),
@@ -499,7 +511,9 @@ class _RevisionRrhhDialogState extends State<RevisionRrhhDialog> {
             children: [
               Icon(Icons.warning, color: Colors.white),
               SizedBox(width: 8),
-              Text('Los comentarios RRHH son obligatorios'),
+              Flexible(
+                child: Text('Los comentarios RRHH son obligatorios'),
+              ),
             ],
           ),
           backgroundColor: Colors.red,
@@ -516,7 +530,10 @@ class _RevisionRrhhDialogState extends State<RevisionRrhhDialog> {
             children: [
               Icon(Icons.warning, color: Colors.white),
               SizedBox(width: 8),
-              Text('Debe especificar los nuevos comentarios de gerencia'),
+              Flexible(
+                child: Text(
+                    'Debe especificar los nuevos comentarios de gerencia'),
+              ),
             ],
           ),
           backgroundColor: Colors.orange,

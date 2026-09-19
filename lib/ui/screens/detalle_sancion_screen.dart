@@ -811,7 +811,9 @@ ID: ${_sancion.id}
               children: [
                 Icon(Icons.check_circle, color: Colors.white),
                 SizedBox(width: 8),
-                Text('✅ Sanción editada correctamente'),
+                Flexible(
+                  child: Text('✅ Sanción editada correctamente'),
+                ),
               ],
             ),
             backgroundColor: Colors.green,
@@ -1498,7 +1500,9 @@ ID: ${_sancion.id}
               children: [
                 Icon(Icons.share, color: Colors.white),
                 SizedBox(width: 8),
-                Text('📤 PDF listo para compartir'),
+                Flexible(
+                  child: Text('📤 PDF listo para compartir'),
+                ),
               ],
             ),
             backgroundColor: Colors.blue,

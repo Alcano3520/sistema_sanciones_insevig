@@ -392,7 +392,9 @@ class _AprobacionGerenciaDialogState extends State<AprobacionGerenciaDialog> {
             children: [
               Icon(Icons.warning, color: Colors.white),
               SizedBox(width: 8),
-              Text('Los comentarios son obligatorios para rechazar'),
+              Flexible(
+                child: Text('Los comentarios son obligatorios para rechazar'),
+              ),
             ],
           ),
           backgroundColor: Colors.red,

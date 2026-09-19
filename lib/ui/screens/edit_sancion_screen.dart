@@ -862,13 +862,15 @@ class _EditSancionScreenState extends State<EditSancionScreen> {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: Colors.green.withOpacity(0.3)),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.check_circle, color: Colors.green, size: 16),
-                SizedBox(width: 8),
-                Text(
-                  'Nueva imagen seleccionada correctamente',
-                  style: TextStyle(fontSize: 12, color: Colors.green),
+                const Icon(Icons.check_circle, color: Colors.green, size: 16),
+                const SizedBox(width: 8),
+                const Flexible(
+                  child: Text(
+                    'Nueva imagen seleccionada correctamente',
+                    style: TextStyle(fontSize: 12, color: Colors.green),
+                  ),
                 ),
               ],
             ),
@@ -1128,7 +1130,9 @@ class _EditSancionScreenState extends State<EditSancionScreen> {
                 children: [
                   Icon(Icons.check_circle, color: Colors.white),
                   SizedBox(width: 8),
-                  Text('📸 Imagen seleccionada correctamente'),
+                  Flexible(
+                    child: Text('📸 Imagen seleccionada correctamente'),
+                  ),
                 ],
               ),
               backgroundColor: Colors.green,
@@ -1163,7 +1167,9 @@ class _EditSancionScreenState extends State<EditSancionScreen> {
                       strokeWidth: 2, color: Colors.white),
                 ),
                 SizedBox(width: 12),
-                Text('📸 Procesando y optimizando imagen...'),
+                Flexible(
+                  child: Text('📸 Procesando y optimizando imagen...'),
+                ),
               ],
             ),
             backgroundColor: Colors.blue,
@@ -1200,8 +1206,10 @@ class _EditSancionScreenState extends State<EditSancionScreen> {
                         children: [
                           Icon(Icons.compress, color: Colors.white, size: 16),
                           SizedBox(width: 8),
-                          Text('🎯 Imagen optimizada automáticamente',
-                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          Flexible(
+                            child: Text('🎯 Imagen optimizada automáticamente',
+                                style: TextStyle(fontWeight: FontWeight.bold)),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -1226,7 +1234,9 @@ class _EditSancionScreenState extends State<EditSancionScreen> {
                     children: [
                       Icon(Icons.check_circle, color: Colors.white),
                       SizedBox(width: 8),
-                      Text('✅ Imagen agregada (ya optimizada)'),
+                      Flexible(
+                        child: Text('✅ Imagen agregada (ya optimizada)'),
+                      ),
                     ],
                   ),
                   backgroundColor: Colors.green,
@@ -1374,9 +1384,11 @@ class _EditSancionScreenState extends State<EditSancionScreen> {
                 children: [
                   const Icon(Icons.check_circle, color: Colors.white),
                   const SizedBox(width: 8),
-                  Text(status == 'borrador'
-                      ? '✅ Cambios guardados correctamente'
-                      : '📤 Sanción actualizada y enviada correctamente'),
+                  Flexible(
+                    child: Text(status == 'borrador'
+                        ? '✅ Cambios guardados correctamente'
+                        : '📤 Sanción actualizada y enviada correctamente'),
+                  ),
                 ],
               ),
               backgroundColor: Colors.green,

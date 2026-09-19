@@ -140,11 +140,13 @@ class _CreateSancionScreenState extends State<CreateSancionScreen> {
                                 const Icon(Icons.check_circle,
                                     color: Colors.white, size: 20),
                                 const SizedBox(width: 8),
-                                const Text(
-                                  '✅ Empleado seleccionado',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
+                                const Flexible(
+                                  child: Text(
+                                    '✅ Empleado seleccionado',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -237,7 +239,9 @@ class _CreateSancionScreenState extends State<CreateSancionScreen> {
                     const SizedBox(height: 8),
 
                     // Botones de autocompletado con descripción corregida
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
                       children: [
                         TextButton.icon(
                           onPressed: _empleadoSeleccionado != null
@@ -262,7 +266,6 @@ class _CreateSancionScreenState extends State<CreateSancionScreen> {
                           label: const Text('Autocompletar',
                               style: TextStyle(fontSize: 12)),
                         ),
-                        const SizedBox(width: 8),
                         TextButton.icon(
                           onPressed: () {
                             setState(() {
@@ -757,9 +760,11 @@ class _CreateSancionScreenState extends State<CreateSancionScreen> {
               children: [
                 Icon(Icons.check_circle, color: Colors.green, size: 16),
                 SizedBox(width: 8),
-                Text(
-                  'Imagen seleccionada correctamente',
-                  style: TextStyle(fontSize: 12, color: Colors.green),
+                Flexible(
+                  child: Text(
+                    'Imagen seleccionada correctamente',
+                    style: TextStyle(fontSize: 12, color: Colors.green),
+                  ),
                 ),
               ],
             ),
@@ -970,7 +975,7 @@ class _CreateSancionScreenState extends State<CreateSancionScreen> {
                 children: [
                   Icon(Icons.check_circle, color: Colors.white),
                   SizedBox(width: 8),
-                  Text('📸 Imagen seleccionada correctamente'),
+                  Flexible(child: Text('📸 Imagen seleccionada correctamente')),
                 ],
               ),
               backgroundColor: Colors.green,
@@ -1005,7 +1010,7 @@ class _CreateSancionScreenState extends State<CreateSancionScreen> {
                       strokeWidth: 2, color: Colors.white),
                 ),
                 SizedBox(width: 12),
-                Text('📸 Procesando y optimizando imagen...'),
+                Flexible(child: Text('📸 Procesando y optimizando imagen...')),
               ],
             ),
             backgroundColor: Colors.blue,
@@ -1042,8 +1047,10 @@ class _CreateSancionScreenState extends State<CreateSancionScreen> {
                         children: [
                           Icon(Icons.compress, color: Colors.white, size: 16),
                           SizedBox(width: 8),
-                          Text('🎯 Imagen optimizada automáticamente',
-                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          Flexible(
+                            child: Text('🎯 Imagen optimizada automáticamente',
+                                style: TextStyle(fontWeight: FontWeight.bold)),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -1068,7 +1075,7 @@ class _CreateSancionScreenState extends State<CreateSancionScreen> {
                     children: [
                       Icon(Icons.check_circle, color: Colors.white),
                       SizedBox(width: 8),
-                      Text('✅ Imagen agregada (ya optimizada)'),
+                      Flexible(child: Text('✅ Imagen agregada (ya optimizada)')),
                     ],
                   ),
                   backgroundColor: Colors.green,

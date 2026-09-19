@@ -277,7 +277,9 @@ class _ProcesarCambioScreenState extends State<ProcesarCambioScreen> {
               children: [
                 Container(width: 10, height: 10, decoration: BoxDecoration(color: colorMotivo, shape: BoxShape.circle)),
                 const SizedBox(width: 8),
-                Text(c.motivo, style: TextStyle(color: colorMotivo, fontWeight: FontWeight.bold)),
+                Expanded(
+                  child: Text(c.motivo, style: TextStyle(color: colorMotivo, fontWeight: FontWeight.bold)),
+                ),
               ],
             ),
             const SizedBox(height: 8),

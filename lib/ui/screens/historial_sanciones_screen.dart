@@ -792,7 +792,9 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
               children: [
                 Icon(Icons.cancel, color: Colors.white),
                 SizedBox(width: 8),
-                Text('❌ Sanción rechazada por gerencia'),
+                Flexible(
+                  child: Text('❌ Sanción rechazada por gerencia'),
+                ),
               ],
             ),
             backgroundColor: Colors.red,
@@ -1064,7 +1066,9 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
             children: [
               Icon(Icons.warning, color: Colors.white),
               SizedBox(width: 8),
-              Text('⚠️ No hay sanciones para generar PDF'),
+              Flexible(
+                child: Text('⚠️ No hay sanciones para generar PDF'),
+              ),
             ],
           ),
           backgroundColor: Colors.orange,
@@ -1484,7 +1488,9 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
               children: [
                 Icon(Icons.share, color: Colors.white),
                 SizedBox(width: 8),
-                Text('🔤 Reporte listo para compartir'),
+                Flexible(
+                  child: Text('🔤 Reporte listo para compartir'),
+                ),
               ],
             ),
             backgroundColor: Colors.blue,

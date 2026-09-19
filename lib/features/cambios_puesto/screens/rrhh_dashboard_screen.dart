@@ -158,7 +158,9 @@ class _RrhhDashboardScreenState extends State<RrhhDashboardScreen>
               child: Row(
                 children: [
                   Checkbox(value: todosSeleccionados, onChanged: (_) => _toggleSeleccionarTodos()),
-                  const Text('Seleccionar todos'),
+                  const Flexible(
+                    child: Text('Seleccionar todos', overflow: TextOverflow.ellipsis),
+                  ),
                   const Spacer(),
                   if (_seleccionados.isNotEmpty)
                     ElevatedButton.icon(

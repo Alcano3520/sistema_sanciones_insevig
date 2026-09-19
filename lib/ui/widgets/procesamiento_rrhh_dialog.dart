@@ -218,11 +218,14 @@ class _ProcesamientoRRHHDialogState extends State<ProcesamientoRRHHDialog> {
                       size: 16,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      codigoGerencia,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: _getColorForCodigo(codigoGerencia),
+                    Flexible(
+                      child: Text(
+                        codigoGerencia,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: _getColorForCodigo(codigoGerencia),
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (widget.sancion.tieneDescuento && widget.sancion.porcentajeDescuento != null) ...[
