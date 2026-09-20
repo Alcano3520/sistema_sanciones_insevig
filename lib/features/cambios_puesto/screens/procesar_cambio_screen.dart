@@ -445,7 +445,7 @@ class _ProcesarCambioScreenState extends State<ProcesarCambioScreen> {
                 Expanded(
                   flex: 2,
                   child: DropdownButtonFormField<String>(
-                    value: _catalogo.any((t) => t.codigo == s.codigo) ? s.codigo : null,
+                    initialValue: _catalogo.any((t) => t.codigo == s.codigo) ? s.codigo : null,
                     isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Turno', isDense: true, border: OutlineInputBorder()),
                     items: _catalogo

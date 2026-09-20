@@ -165,7 +165,7 @@ class _HistorialCambiosScreenState extends State<HistorialCambiosScreen> {
           SizedBox(
             width: 140,
             child: DropdownButtonFormField<String>(
-              value: _filtroEstado,
+              initialValue: _filtroEstado,
               decoration: const InputDecoration(labelText: 'Estado', isDense: true, border: OutlineInputBorder()),
               items: const [
                 DropdownMenuItem(value: '', child: Text('Todos')),

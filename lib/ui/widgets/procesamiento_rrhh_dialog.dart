@@ -201,10 +201,10 @@ class _ProcesamientoRRHHDialogState extends State<ProcesamientoRRHHDialog> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: _getColorForCodigo(codigoGerencia).withOpacity(0.1),
+              color: _getColorForCodigo(codigoGerencia).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(6),
               border: Border.all(
-                color: _getColorForCodigo(codigoGerencia).withOpacity(0.3),
+                color: _getColorForCodigo(codigoGerencia).withValues(alpha: 0.3),
               ),
             ),
             child: Column(
@@ -233,7 +233,7 @@ class _ProcesamientoRRHHDialogState extends State<ProcesamientoRRHHDialog> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.2),
+                          color: Colors.red.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -271,9 +271,9 @@ class _ProcesamientoRRHHDialogState extends State<ProcesamientoRRHHDialog> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.teal.withOpacity(0.1),
+        color: Colors.teal.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.teal.withOpacity(0.3)),
+        border: Border.all(color: Colors.teal.withValues(alpha: 0.3)),
       ),
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,9 +307,9 @@ class _ProcesamientoRRHHDialogState extends State<ProcesamientoRRHHDialog> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.blue.withOpacity(0.1),
+        color: Colors.blue.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.blue.withOpacity(0.3)),
+        border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -424,9 +424,9 @@ class _ProcesamientoRRHHDialogState extends State<ProcesamientoRRHHDialog> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.red.withOpacity(0.1),
+        color: Colors.red.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.red.withOpacity(0.3)),
+        border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
       ),
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,

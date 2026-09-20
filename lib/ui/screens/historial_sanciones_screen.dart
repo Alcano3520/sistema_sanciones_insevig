@@ -490,7 +490,7 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
       selected: isSelected,
       onSelected: (_) => onTap(),
       backgroundColor: Colors.grey.shade200,
-      selectedColor: (color ?? const Color(0xFF1E3A8A)).withOpacity(0.2),
+      selectedColor: (color ?? const Color(0xFF1E3A8A)).withValues(alpha: 0.2),
       checkmarkColor: color ?? const Color(0xFF1E3A8A),
       labelStyle: TextStyle(
         color: isSelected
@@ -517,7 +517,7 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 5,
             offset: const Offset(0, 2),
           ),
@@ -565,7 +565,7 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -576,7 +576,7 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
@@ -607,7 +607,7 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
                       ? '$total sanciones pendientes de revisión'
                       : '¡Excelente! No hay sanciones pendientes',
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 14,
                   ),
                 ),
@@ -1108,9 +1108,9 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
+                color: Colors.blue.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blue.withOpacity(0.3)),
+                border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1358,9 +1358,9 @@ class _HistorialSancionesScreenState extends State<HistorialSancionesScreen>
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.green.withOpacity(0.1),
+                color: Colors.green.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.green.withOpacity(0.3)),
+                border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1784,10 +1784,10 @@ class _CodigoDescuentoItem extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E3A8A).withOpacity(0.1),
+              color: const Color(0xFF1E3A8A).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(4),
               border:
-                  Border.all(color: const Color(0xFF1E3A8A).withOpacity(0.3)),
+                  Border.all(color: const Color(0xFF1E3A8A).withValues(alpha: 0.3)),
             ),
             child: Text(
               codigo,

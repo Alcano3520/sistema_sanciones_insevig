@@ -547,7 +547,7 @@ class _NuevoCambioScreenState extends State<NuevoCambioScreen> {
   Widget _selectorMotivo() {
     final lista = _tipoRegistro == 'otro' ? CambioPuestoModel.motivosNoCambio : CambioPuestoModel.motivosCambio;
     return DropdownButtonFormField<String>(
-      value: lista.contains(_motivo) ? _motivo : null,
+      initialValue: lista.contains(_motivo) ? _motivo : null,
       isExpanded: true,
       decoration: const InputDecoration(border: OutlineInputBorder()),
       items: lista.map((m) => DropdownMenuItem(value: m, child: _chipMotivo(m))).toList(),

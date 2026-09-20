@@ -91,8 +91,8 @@ class _AprobacionGerenciaDialogState extends State<AprobacionGerenciaDialog> {
                 },
                 style: SegmentedButton.styleFrom(
                   selectedBackgroundColor: _aprobar 
-                      ? Colors.green.withOpacity(0.2) 
-                      : Colors.red.withOpacity(0.2),
+                      ? Colors.green.withValues(alpha: 0.2) 
+                      : Colors.red.withValues(alpha: 0.2),
                   selectedForegroundColor: _aprobar ? Colors.green : Colors.red,
                 ),
               ),
@@ -115,7 +115,7 @@ class _AprobacionGerenciaDialogState extends State<AprobacionGerenciaDialog> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: DropdownButtonFormField<String>(
-                    value: _codigoSeleccionado,
+                    initialValue: _codigoSeleccionado,
                     decoration: const InputDecoration(
                       border: InputBorder.none,
                       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8), // ✅ REDUCIDO vertical de 12 a 8
@@ -144,9 +144,9 @@ class _AprobacionGerenciaDialogState extends State<AprobacionGerenciaDialog> {
                 Container(
                   padding: const EdgeInsets.all(6), // ✅ REDUCIDO de 8 a 6
                   decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.1),
+                    color: Colors.blue.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(6), // ✅ REDUCIDO de 8 a 6
-                    border: Border.all(color: Colors.blue.withOpacity(0.3)),
+                    border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,9 +211,9 @@ class _AprobacionGerenciaDialogState extends State<AprobacionGerenciaDialog> {
                 Container(
                   padding: const EdgeInsets.all(6), // ✅ REDUCIDO de 8 a 6
                   decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.1),
+                    color: Colors.green.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(6), // ✅ REDUCIDO de 8 a 6
-                    border: Border.all(color: Colors.green.withOpacity(0.3)),
+                    border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,7 +284,7 @@ class _AprobacionGerenciaDialogState extends State<AprobacionGerenciaDialog> {
               Container(
                 padding: const EdgeInsets.all(6), // ✅ REDUCIDO de 8 a 6
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E3A8A).withOpacity(0.1),
+                  color: const Color(0xFF1E3A8A).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6), // ✅ REDUCIDO de 8 a 6
                 ),
                 child: Text(
