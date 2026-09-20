@@ -275,14 +275,18 @@ class SancionModel {
   bool get canBeReviewedByRrhh => status == 'aprobado' && comentariosGerencia != null;
 
   /// ✅ NUEVO: Obtener código de descuento si existe.
-  /// Formato real tal como lo escribe `CodigoDescuentoDialog`:
-  /// "D10%|comentario libre" (separador `|`, no " - ").
+  /// Formato real tal como lo escribe `SancionService.aprobarConCodigoGerencia`
+  /// (único punto de escritura conectado a la UI real, `AprobacionGerenciaDialog`):
+  /// "D10% - comentario libre" (separador " - "). Verificado contra datos
+  /// reales de producción el 2026-09-19 — no existe ningún registro con `|`;
+  /// `CodigoDescuentoDialog` (que sí usa `|`) es código muerto, no está
+  /// instanciado en ningún screen.
   String? get codigoDescuento {
     if (comentariosGerencia == null) return null;
 
     final comentario = comentariosGerencia!;
     if (comentario.startsWith('D') && comentario.contains('%')) {
-      return comentario.split('|').first; // Solo el código (ej: "D10%")
+      return comentario.split(' - ').first; // Solo el código (ej: "D10%")
     }
 
     return null;
@@ -293,9 +297,9 @@ class SancionModel {
     if (comentariosGerencia == null) return null;
 
     final comentario = comentariosGerencia!;
-    if (comentario.contains('|')) {
-      final partes = comentario.split('|');
-      return partes.length > 1 ? partes.sublist(1).join('|') : '';
+    if (comentario.contains(' - ')) {
+      final partes = comentario.split(' - ');
+      return partes.length > 1 ? partes.sublist(1).join(' - ') : '';
     }
 
     return comentario; // Si no tiene formato de código, devolver completo
