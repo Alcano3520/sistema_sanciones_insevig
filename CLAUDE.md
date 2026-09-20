@@ -19,7 +19,7 @@ flutter build web --release --base-href "/sistema_sanciones_insevig/"   # base-h
 flutter build apk
 ```
 
-- No code generation step. Hive adapters are **hand-written** (see Offline System). `build_runner` / `hive_generator` are in `dev_dependencies` but unused — do not run `build_runner`.
+- No code generation step. Hive adapters are **hand-written** (see Offline System); `build_runner`/`hive_generator` were removed from `dev_dependencies` (2026-09-19) since nothing in the repo used them (`grep -r "part '.*\.g\.dart'" lib/` was empty). Do not re-add them without an actual codegen need.
 - CI pins Flutter `3.32.5`. Local `flutter analyze` currently reports issues; the CI analyze step is `continue-on-error`.
 
 ## Configuration & Secrets

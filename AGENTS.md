@@ -46,7 +46,7 @@ flutter build web --release --base-href "/sistema_sanciones_insevig/"
 - Default boilerplate test in `test/widget_test.dart` — does NOT match actual app (references a counter widget that doesn't exist). Would fail if run.
 
 ## Code Gen
-- **None.** Hive adapters are hand-written in `lib/core/offline/offline_database.dart` (`EmpleadoModelAdapter` typeId 0, `SancionModelAdapter` typeId 1), delegating to the model's `toMap()`/`fromMap()`. `build_runner`/`hive_generator` are in dev_deps but unused — do not run `build_runner`.
+- **None.** Hive adapters are hand-written in `lib/core/offline/offline_database.dart` (`EmpleadoModelAdapter` typeId 0, `SancionModelAdapter` typeId 1), delegating to the model's `toMap()`/`fromMap()`. `build_runner`/`hive_generator` were removed from dev_deps (2026-09-19) — unused, no `.g.dart` files or `part` directives anywhere.
 
 ## Pagination (gotcha)
 - PostgREST caps requests at 1000 rows. `SancionService` list reads go through `_fetchAllPaged()` to page past that (older sanciones were silently missing from Historial). New `sanciones` list queries must use it.
