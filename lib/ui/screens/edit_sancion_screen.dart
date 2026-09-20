@@ -555,7 +555,7 @@ class _EditSancionScreenState extends State<EditSancionScreen> {
       child: SwitchListTile(
         value: _aplicaDescuento10,
         onChanged: (value) => setState(() => _aplicaDescuento10 = value),
-        activeColor: const Color(0xFF1E3A8A),
+        activeThumbColor: const Color(0xFF1E3A8A),
         title: const Text('Falta del 10%'),
         subtitle: const Text('Marcar si esta sanción aplica descuento del 10%'),
         secondary: const Icon(Icons.percent, color: Color(0xFF1E3A8A)),
@@ -579,7 +579,7 @@ class _EditSancionScreenState extends State<EditSancionScreen> {
                 if (!value) _horasFrancos = null;
               });
             },
-            activeColor: const Color(0xFF1E3A8A),
+            activeThumbColor: const Color(0xFF1E3A8A),
             title: const Text('Franco Trabajado'),
             subtitle: const Text('Marcar si la novedad es un franco trabajado'),
             secondary: const Icon(Icons.event_available, color: Color(0xFF1E3A8A)),
@@ -733,7 +733,7 @@ class _EditSancionScreenState extends State<EditSancionScreen> {
               Switch(
                 value: _pendiente,
                 onChanged: (value) => setState(() => _pendiente = value),
-                activeColor: const Color(0xFF1E3A8A),
+                activeThumbColor: const Color(0xFF1E3A8A),
               ),
             ],
           ),

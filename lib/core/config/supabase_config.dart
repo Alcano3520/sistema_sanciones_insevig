@@ -29,7 +29,7 @@ class SupabaseConfig {
       // Inicializar proyecto principal (sanciones) - para auth
       await Supabase.initialize(
         url: sancionesUrl,
-        anonKey: sancionesAnonKey,
+        publishableKey: sancionesAnonKey,
         debug: true,
       );
 

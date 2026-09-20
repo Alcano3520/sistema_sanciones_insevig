@@ -335,56 +335,58 @@ class _ProcesamientoRRHHDialogState extends State<ProcesamientoRRHHDialog> {
           const SizedBox(height: 8),
           
           // Selector de nuevos códigos
-          Column(
-            children: _codigosDisponibles.map((item) {
-              final codigo = item['codigo'] as String;
-              final isSelected = _nuevoCodigo == codigo;
-              final color = item['color'] as Color;
-              final icon = item['icon'] as IconData;
-              
-              return Container(
-                margin: const EdgeInsets.only(bottom: 6),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: isSelected ? color : Colors.grey.shade300,
-                    width: isSelected ? 2 : 1,
+          RadioGroup<String>(
+            groupValue: _nuevoCodigo,
+            onChanged: (value) {
+              setState(() {
+                _nuevoCodigo = value!;
+                _usarCustom = value == 'CUSTOM';
+                if (_usarCustom) {
+                  _porcentajeController.clear();
+                }
+              });
+            },
+            child: Column(
+              children: _codigosDisponibles.map((item) {
+                final codigo = item['codigo'] as String;
+                final isSelected = _nuevoCodigo == codigo;
+                final color = item['color'] as Color;
+                final icon = item['icon'] as IconData;
+
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 6),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: isSelected ? color : Colors.grey.shade300,
+                      width: isSelected ? 2 : 1,
+                    ),
+                    borderRadius: BorderRadius.circular(8),
+                    color: isSelected ? color.withValues(alpha: 0.1) : null,
                   ),
-                  borderRadius: BorderRadius.circular(8),
-                  color: isSelected ? color.withOpacity(0.1) : null,
-                ),
-                child: RadioListTile<String>(
-                  value: codigo,
-                  groupValue: _nuevoCodigo,
-                  onChanged: (value) {
-                    setState(() {
-                      _nuevoCodigo = value!;
-                      _usarCustom = value == 'CUSTOM';
-                      if (_usarCustom) {
-                        _porcentajeController.clear();
-                      }
-                    });
-                  },
-                  title: Row(
-                    children: [
-                      Icon(icon, color: color, size: 16),
-                      const SizedBox(width: 8),
-                      Text(
-                        item['label'],
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          color: isSelected ? color : Colors.black87,
+                  child: RadioListTile<String>(
+                    value: codigo,
+                    title: Row(
+                      children: [
+                        Icon(icon, color: color, size: 16),
+                        const SizedBox(width: 8),
+                        Text(
+                          item['label'],
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            color: isSelected ? color : Colors.black87,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                    activeColor: color,
+                    dense: true,
                   ),
-                  activeColor: color,
-                  dense: true,
-                ),
-              );
-            }).toList(),
+                );
+              }).toList(),
+            ),
           ),
-          
+
           // Campo personalizado para CUSTOM
           if (_usarCustom) ...[
             const SizedBox(height: 12),

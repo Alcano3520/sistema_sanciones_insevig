@@ -172,35 +172,31 @@ class _FiltrosDialogState extends State<FiltrosDialog> {
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: Colors.grey.shade300),
           ),
-          child: Column(
-            children: [
-              RadioListTile<bool>(
-                title: const Text('Solo mis sanciones'),
-                subtitle: const Text('Sanciones que yo he creado'),
-                value: true,
-                groupValue: _soloMias,
-                onChanged: (value) {
-                  setState(() {
-                    _soloMias = value!;
-                  });
-                },
-                contentPadding: EdgeInsets.zero,
-                activeColor: const Color(0xFF1E3A8A),
-              ),
-              RadioListTile<bool>(
-                title: const Text('Todas las sanciones'),
-                subtitle: const Text('Sanciones de todos los supervisores'),
-                value: false,
-                groupValue: _soloMias,
-                onChanged: (value) {
-                  setState(() {
-                    _soloMias = value!;
-                  });
-                },
-                contentPadding: EdgeInsets.zero,
-                activeColor: const Color(0xFF1E3A8A),
-              ),
-            ],
+          child: RadioGroup<bool>(
+            groupValue: _soloMias,
+            onChanged: (value) {
+              setState(() {
+                _soloMias = value!;
+              });
+            },
+            child: Column(
+              children: [
+                RadioListTile<bool>(
+                  title: const Text('Solo mis sanciones'),
+                  subtitle: const Text('Sanciones que yo he creado'),
+                  value: true,
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: const Color(0xFF1E3A8A),
+                ),
+                RadioListTile<bool>(
+                  title: const Text('Todas las sanciones'),
+                  subtitle: const Text('Sanciones de todos los supervisores'),
+                  value: false,
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: const Color(0xFF1E3A8A),
+                ),
+              ],
+            ),
           ),
         ),
       ],

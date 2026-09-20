@@ -524,23 +524,23 @@ class _NuevoCambioScreenState extends State<NuevoCambioScreen> {
       );
 
   Widget _selectorTipoRegistro() {
-    return Column(
-      children: [
-        RadioListTile<String>(
-          contentPadding: EdgeInsets.zero,
-          value: 'cambio',
-          groupValue: _tipoRegistro,
-          title: const Text('Cambio de puesto / turno'),
-          onChanged: (v) => _cambiarTipoRegistro(v!),
-        ),
-        RadioListTile<String>(
-          contentPadding: EdgeInsets.zero,
-          value: 'otro',
-          groupValue: _tipoRegistro,
-          title: const Text('Otro (ausencia, permiso, vacaciones, suspensión, etc.)'),
-          onChanged: (v) => _cambiarTipoRegistro(v!),
-        ),
-      ],
+    return RadioGroup<String>(
+      groupValue: _tipoRegistro,
+      onChanged: (v) => _cambiarTipoRegistro(v!),
+      child: Column(
+        children: [
+          RadioListTile<String>(
+            contentPadding: EdgeInsets.zero,
+            value: 'cambio',
+            title: const Text('Cambio de puesto / turno'),
+          ),
+          RadioListTile<String>(
+            contentPadding: EdgeInsets.zero,
+            value: 'otro',
+            title: const Text('Otro (ausencia, permiso, vacaciones, suspensión, etc.)'),
+          ),
+        ],
+      ),
     );
   }
 
