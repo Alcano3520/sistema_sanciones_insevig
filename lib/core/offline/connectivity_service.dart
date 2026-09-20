@@ -1,4 +1,4 @@
-// connectivity_service.dart - VERSIÓN PARA API ANTIGUA
+// connectivity_service.dart
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -7,7 +7,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 class ConnectivityService {
   static ConnectivityService? _instance;
   static ConnectivityService get instance => _instance ??= ConnectivityService._();
-  
+
   ConnectivityService._();
 
   StreamController<bool>? _connectionController;
@@ -18,13 +18,13 @@ class ConnectivityService {
     if (kIsWeb) {
       return Stream.value(true);
     }
-    
+
     _connectionController ??= StreamController<bool>.broadcast();
-    
+
     if (!_isInitialized) {
       _initializeConnectivity();
     }
-    
+
     return _connectionController!.stream;
   }
 
@@ -35,19 +35,20 @@ class ConnectivityService {
 
   Future<void> _initializeConnectivity() async {
     if (kIsWeb) return;
-    
+
     try {
       final connectivity = Connectivity();
-      
-      // 🔥 API ANTIGUA: checkConnectivity retorna ConnectivityResult (no List)
-      final result = await connectivity.checkConnectivity();
-      _updateConnectionStatus(result);
-      
-      // 🔥 API ANTIGUA: onConnectivityChanged emite ConnectivityResult (no List)
-      connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
-        _updateConnectionStatus(result);
+
+      // connectivity_plus >= 6: checkConnectivity() y onConnectivityChanged
+      // devuelven List<ConnectivityResult> (puede haber varias interfaces
+      // activas a la vez), no un único ConnectivityResult.
+      final results = await connectivity.checkConnectivity();
+      _updateConnectionStatus(results);
+
+      connectivity.onConnectivityChanged.listen((List<ConnectivityResult> results) {
+        _updateConnectionStatus(results);
       });
-      
+
       _isInitialized = true;
       print('📡 ConnectivityService inicializado en móvil');
     } catch (e) {
@@ -56,47 +57,46 @@ class ConnectivityService {
     }
   }
 
-  // 🔥 PARA API ANTIGUA: Manejar ConnectivityResult simple
-  void _updateConnectionStatus(ConnectivityResult result) {
+  void _updateConnectionStatus(List<ConnectivityResult> results) {
     if (kIsWeb) return;
-    
+
     final wasConnected = _isConnected;
-    
-    // Verificar el tipo de conexión
-    _isConnected = result == ConnectivityResult.wifi ||
-                   result == ConnectivityResult.mobile ||
-                   result == ConnectivityResult.ethernet ||
-                   result == ConnectivityResult.vpn ||
-                   result == ConnectivityResult.bluetooth ||
-                   result == ConnectivityResult.other;
-    
-    // Solo está offline si es none
-    if (result == ConnectivityResult.none) {
-      _isConnected = false;
-    }
-    
+
+    const tiposConConexion = {
+      ConnectivityResult.wifi,
+      ConnectivityResult.mobile,
+      ConnectivityResult.ethernet,
+      ConnectivityResult.vpn,
+      ConnectivityResult.bluetooth,
+      ConnectivityResult.other,
+    };
+
+    // Conectado si CUALQUIERA de las interfaces reportadas tiene conexión.
+    _isConnected = results.any(tiposConConexion.contains) &&
+        !(results.length == 1 && results.first == ConnectivityResult.none);
+
     if (wasConnected != _isConnected) {
       print('📡 Conectividad cambió: ${_isConnected ? "🟢 ONLINE" : "🔴 OFFLINE"}');
-      print('   Tipo de conexión: $result');
+      print('   Tipos de conexión: $results');
       _connectionController?.add(_isConnected);
     }
   }
 
   Future<bool> checkRealConnection() async {
     if (kIsWeb) return true;
-    
+
     try {
       final connectivity = Connectivity();
-      
-      // 🔥 API ANTIGUA: checkConnectivity retorna ConnectivityResult simple
-      final result = await connectivity.checkConnectivity();
-      
-      final hasConnection = result != ConnectivityResult.none &&
-                           (result == ConnectivityResult.wifi ||
-                            result == ConnectivityResult.mobile ||
-                            result == ConnectivityResult.ethernet);
-      
-      print('📡 Verificación de conexión: $result -> ${hasConnection ? "ONLINE" : "OFFLINE"}');
+      final results = await connectivity.checkConnectivity();
+
+      const tiposConConexion = {
+        ConnectivityResult.wifi,
+        ConnectivityResult.mobile,
+        ConnectivityResult.ethernet,
+      };
+      final hasConnection = results.any(tiposConConexion.contains);
+
+      print('📡 Verificación de conexión: $results -> ${hasConnection ? "ONLINE" : "OFFLINE"}');
       return hasConnection;
     } catch (e) {
       print('📡 Error verificando conexión real: $e');
