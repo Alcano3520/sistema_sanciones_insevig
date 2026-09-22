@@ -3,7 +3,9 @@ import 'package:signature/signature.dart';
 
 /// Sección de firma del sancionado (muestra la firma existente, o el pad
 /// para dibujar una nueva). Extraído de EditSancionScreen (era
-/// `_buildFirmaSection`, ~90 líneas de la pantalla).
+/// `_buildFirmaSection`, ~90 líneas de la pantalla). CreateSancionScreen
+/// también lo usa pasando `firmaExistente: null` (nunca hay firma previa
+/// al crear) -- su rama del pad era byte a byte idéntica a esta.
 Widget buildFirmaSection(
   BuildContext context, {
   required String? firmaExistente,

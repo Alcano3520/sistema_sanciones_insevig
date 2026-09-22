@@ -10,8 +10,8 @@ import '../../core/offline/sancion_repository.dart';
 import '../../core/models/empleado_model.dart';
 import '../../core/offline/empleado_repository.dart';
 import '../widgets/empleado_search_field.dart';
-import 'edit_sancion/foto_evidencia.dart';
-import 'edit_sancion/firma_section.dart';
+import '../widgets/foto_evidencia_picker.dart';
+import '../widgets/firma_section.dart';
 
 /// Pantalla para EDITAR sanción existente
 /// ACTUALIZADA con compresión automática de imágenes

@@ -4,12 +4,14 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../core/offline/sancion_repository.dart';
+import '../../core/offline/sancion_repository.dart';
 
 /// Selección, validación y compresión de la foto de evidencia.
-/// Extraído de EditSancionScreen (era `_tomarFoto` + helpers, ~205 líneas
-/// de la pantalla). No necesita leer el estado actual de la pantalla --
-/// solo reporta los cambios vía los 2 callbacks.
+/// Extraído de EditSancionScreen y CreateSancionScreen (tenían
+/// `_tomarFoto` + helpers duplicados byte a byte, ~205 líneas cada una) --
+/// compartido en `lib/ui/widgets/` porque ambas pantallas lo necesitan
+/// idéntico. No necesita leer el estado actual de la pantalla -- solo
+/// reporta los cambios vía los 2 callbacks.
 Future<void> tomarFoto(
   BuildContext context, {
   required void Function(bool) onProcesandoChanged,
