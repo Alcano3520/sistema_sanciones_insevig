@@ -46,6 +46,9 @@ flutter build apk
 - Provider. Only `AuthProvider` (`lib/core/providers/`) is registered at the root. Screens otherwise hold their own state and call services/repositories directly.
 - `AuthProvider` validates that the auth `userId` is a well-formed UUID (regex) before querying `profiles`, and exposes role getters (`isSupervisor`, `isGerencia`, `isRrhh`, `isAprobador`, `isAdmin`, `isCoordinador`) that all treat `admin` as a superset.
 
+### Screen size and per-screen subfolders (`lib/ui/screens/<screen_name>/`)
+The 5 screens that grew past ~1200 lines (`historial_sanciones_screen.dart`, `home_screen.dart`, `detalle_sancion_screen.dart`, `edit_sancion_screen.dart`, `create_sancion_screen.dart`) were split (2026-09) by extracting self-contained chunks — PDF generation, approval dialogs, diagnostics, image/signature capture — into top-level functions under a matching subfolder (e.g. `lib/ui/screens/historial_sanciones/pdf_reportes.dart`). Extracted functions take `BuildContext` and any needed data/callbacks explicitly instead of closing over `State`; use `context.mounted` (not `State.mounted`) for post-await guards. Logic genuinely shared by more than one screen (image picking, signature pad) lives in `lib/ui/widgets/` instead (`foto_evidencia_picker.dart`, `firma_section.dart`, used by both `create_` and `edit_sancion_screen.dart`). Follow this pattern for new screens that grow large — don't let a screen File regrow past ~1200 lines without splitting it the same way.
+
 ### Offline System (mobile only, `lib/core/offline/`)
 - **`OfflineDatabase`**: 4 Hive boxes — `empleados_offline`, `sanciones_offline`, `sync_queue`, `metadata`.
 - **Hive adapters are hand-written** in `offline_database.dart`: `EmpleadoModelAdapter` (`typeId = 0`) and `SancionModelAdapter` (`typeId = 1`). Both serialize via the model's `toMap()` / `fromMap()` as a Hive map — so adding a model field needs no adapter change, just `toMap`/`fromMap`.

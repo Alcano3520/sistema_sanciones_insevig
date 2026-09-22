@@ -19,6 +19,7 @@ flutter build web --release --base-href "/sistema_sanciones_insevig/"
 - Auth: Supabase Auth + custom `profiles` table (NOT `usuarios`)
 - Two Supabase clients: `SupabaseConfig.empleadosClient` (table: `empleados`) and `SupabaseConfig.sancionesClient` (tables: `sanciones`, `profiles`)
 - `SancionService` uses JOIN for supervisor names: `*, profiles!sanciones_supervisor_id_fkey(full_name)`
+- Large screens (>1200 lines) get split: self-contained chunks move to `lib/ui/screens/<screen_name>/` as top-level functions taking `BuildContext`+data explicitly (`context.mounted`, not `State.mounted`); logic shared by 2+ screens goes in `lib/ui/widgets/` instead (see `foto_evidencia_picker.dart`, `firma_section.dart`)
 
 ## Database Tables
 - **`empleados`** (empleados-insevig project): read-only employee data
