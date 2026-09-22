@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:signature/signature.dart';
-import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart'; // Para kIsWeb
 
@@ -10,9 +9,9 @@ import '../../core/models/sancion_model.dart';
 import '../../core/offline/sancion_repository.dart';
 import '../../core/models/empleado_model.dart';
 import '../../core/offline/empleado_repository.dart';
-import '../../core/services/sancion_service.dart';
-import '../../core/services/empleado_service.dart';
 import '../widgets/empleado_search_field.dart';
+import 'edit_sancion/foto_evidencia.dart';
+import 'edit_sancion/firma_section.dart';
 
 /// Pantalla para EDITAR sanción existente
 /// ACTUALIZADA con compresión automática de imágenes
@@ -292,7 +291,11 @@ class _EditSancionScreenState extends State<EditSancionScreen> {
                   children: [
                     _buildFotoSection(),
                     const SizedBox(height: 16),
-                    _buildFirmaSection(),
+                    buildFirmaSection(
+                      context,
+                      firmaExistente: widget.sancion.firmaPath,
+                      signatureController: _signatureController,
+                    ),
                   ],
                 ),
               ),
@@ -882,7 +885,15 @@ class _EditSancionScreenState extends State<EditSancionScreen> {
           children: [
             Expanded(
               child: ElevatedButton.icon(
-                onPressed: _isProcessingImage ? null : _tomarFoto,
+                onPressed: _isProcessingImage
+                    ? null
+                    : () => tomarFoto(
+                          context,
+                          onProcesandoChanged: (v) =>
+                              setState(() => _isProcessingImage = v),
+                          onFotoSeleccionada: (f) =>
+                              setState(() => _fotoSeleccionada = f),
+                        ),
                 icon: _isProcessingImage
                     ? const SizedBox(
                         width: 16,
@@ -937,99 +948,6 @@ class _EditSancionScreenState extends State<EditSancionScreen> {
                   ),
                 ),
               ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildFirmaSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Firma del Sancionado',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF1E3A8A),
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        // Mostrar firma existente si la hay
-        if (widget.sancion.firmaPath != null &&
-            _signatureController.isEmpty) ...[
-          Container(
-            height: 150,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade300),
-              color: Colors.white,
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                widget.sancion.firmaPath!,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => const Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.draw, size: 48, color: Colors.grey),
-                      Text('Firma no disponible'),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          ElevatedButton.icon(
-            onPressed: () {
-              setState(() {
-                // Aquí podrías cargar la firma existente al pad si fuera necesario
-              });
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                      '💡 Dibuje una nueva firma para reemplazar la existente'),
-                  backgroundColor: Colors.blue,
-                ),
-              );
-            },
-            icon: const Icon(Icons.edit),
-            label: const Text('Modificar Firma'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
-              foregroundColor: Colors.white,
-            ),
-          ),
-        ] else ...[
-          // Pad de firma
-          Container(
-            height: 200,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(12),
-              color: Colors.white,
-            ),
-            child: Signature(
-              controller: _signatureController,
-              backgroundColor: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 12),
-          ElevatedButton.icon(
-            onPressed: () => _signatureController.clear(),
-            icon: const Icon(Icons.clear),
-            label: const Text('Limpiar Firma'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.orange,
-              foregroundColor: Colors.white,
             ),
           ),
         ],
@@ -1103,212 +1021,6 @@ class _EditSancionScreenState extends State<EditSancionScreen> {
     if (hora != null) {
       setState(() => _hora = hora);
     }
-  }
-
-  /// 🆕 MÉTODO MEJORADO: Tomar foto con compresión y feedback
-  Future<void> _tomarFoto() async {
-    try {
-      setState(() => _isProcessingImage = true);
-
-      final picker = ImagePicker();
-      XFile? foto;
-
-      // 🔥 DETECTAR PLATAFORMA
-      if (kIsWeb) {
-        // EN WEB: Seleccionar archivo
-        foto = await picker.pickImage(
-          source: ImageSource.gallery, // Galería en web
-          maxWidth: 1024,
-          maxHeight: 1024,
-          imageQuality: 80,
-        );
-
-        if (foto != null && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Row(
-                children: [
-                  Icon(Icons.check_circle, color: Colors.white),
-                  SizedBox(width: 8),
-                  Flexible(
-                    child: Text('📸 Imagen seleccionada correctamente'),
-                  ),
-                ],
-              ),
-              backgroundColor: Colors.green,
-              duration: Duration(seconds: 2),
-            ),
-          );
-        }
-      } else {
-        // EN MÓVIL: Mostrar opciones
-        final ImageSource? source = await _showImageSourceDialog();
-
-        if (source != null) {
-          foto = await picker.pickImage(
-            source: source,
-            maxWidth: 1024,
-            maxHeight: 1024,
-            imageQuality: 80,
-          );
-        }
-      }
-
-      if (foto != null && mounted) {
-        // Mostrar indicador de procesamiento
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Row(
-              children: [
-                SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white),
-                ),
-                SizedBox(width: 12),
-                Flexible(
-                  child: Text('📸 Procesando y optimizando imagen...'),
-                ),
-              ],
-            ),
-            backgroundColor: Colors.blue,
-            duration: Duration(seconds: 3),
-          ),
-        );
-
-        // Convertir XFile a File
-        final file = File(foto.path);
-
-        // Pre-validar la imagen
-        final sancionRepository = SancionRepository.instance;
-        final validation = await sancionRepository.validateImage(file);
-
-        if (validation['valid']) {
-          final info = validation['info'] as Map<String, dynamic>;
-          final needsCompression = validation['needsCompression'] as bool;
-          final originalSize = info['size'] ?? 0;
-          final estimatedSize =
-              validation['estimatedCompressedSize'] ?? originalSize;
-
-          setState(() => _fotoSeleccionada = file);
-
-          if (mounted) {
-            // Mostrar información de optimización
-            if (needsCompression) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.compress, color: Colors.white, size: 16),
-                          SizedBox(width: 8),
-                          Flexible(
-                            child: Text('🎯 Imagen optimizada automáticamente',
-                                style: TextStyle(fontWeight: FontWeight.bold)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text('📊 Original: ${_formatBytes(originalSize)}',
-                          style: const TextStyle(fontSize: 12)),
-                      Text('📉 Optimizada: ~${_formatBytes(estimatedSize)}',
-                          style: const TextStyle(fontSize: 12)),
-                      Text(
-                          '💾 Ahorro: ~${((originalSize - estimatedSize) / originalSize * 100).round()}%',
-                          style: const TextStyle(fontSize: 12)),
-                    ],
-                  ),
-                  backgroundColor: Colors.green,
-                  duration: const Duration(seconds: 4),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Row(
-                    children: [
-                      Icon(Icons.check_circle, color: Colors.white),
-                      SizedBox(width: 8),
-                      Flexible(
-                        child: Text('✅ Imagen agregada (ya optimizada)'),
-                      ),
-                    ],
-                  ),
-                  backgroundColor: Colors.green,
-                  duration: Duration(seconds: 2),
-                ),
-              );
-            }
-          }
-        } else {
-          // Error de validación
-          _mostrarError('Error procesando imagen: ${validation['error']}');
-        }
-      }
-    } catch (e) {
-      _mostrarError('Error al seleccionar imagen: $e');
-    } finally {
-      if (mounted) {
-        setState(() => _isProcessingImage = false);
-      }
-    }
-  }
-
-  // 🆕 Agregar este método para mostrar opciones en móvil:
-  Future<ImageSource?> _showImageSourceDialog() async {
-    return showModalBottomSheet<ImageSource>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Seleccionar imagen',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 20),
-            ListTile(
-              leading: const Icon(Icons.camera_alt, color: Color(0xFF1E3A8A)),
-              title: const Text('Tomar foto'),
-              subtitle: const Text('Usar la cámara del dispositivo'),
-              onTap: () => Navigator.pop(context, ImageSource.camera),
-            ),
-            ListTile(
-              leading:
-                  const Icon(Icons.photo_library, color: Color(0xFF1E3A8A)),
-              title: const Text('Seleccionar de galería'),
-              subtitle: const Text('Elegir una imagen existente'),
-              onTap: () => Navigator.pop(context, ImageSource.gallery),
-            ),
-            const SizedBox(height: 20),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancelar'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// 🆕 Función auxiliar para formatear bytes
-  String _formatBytes(int bytes) {
-    if (bytes <= 0) return '0 B';
-    const suffixes = ['B', 'KB', 'MB', 'GB'];
-    var i = (bytes.bitLength - 1) ~/ 10;
-    return '${(bytes / (1 << (i * 10))).toStringAsFixed(1)} ${suffixes[i]}';
   }
 
   Future<void> _guardarSancion(String status) async {
