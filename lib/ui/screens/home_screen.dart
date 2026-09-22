@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -11,10 +10,12 @@ import '../../core/offline/connectivity_service.dart';
 import '../../core/offline/offline_manager.dart';
 import 'create_sancion_screen.dart';
 import 'historial_sanciones_screen.dart';
-import '../widgets/empleado_search_field.dart';
 import '../../features/cambios_puesto/screens/historial_cambios_screen.dart';
 import '../../features/cambios_puesto/screens/rrhh_login_screen.dart';
 import '../../features/cambios_puesto/services/cambio_puesto_service.dart';
+import 'home/diagnosticos_offline.dart' as diagnosticos;
+import 'home/configuracion_screen.dart';
+import 'home/buscar_empleados_dialog.dart';
 
 /// Pantalla principal después del login
 /// 🔥 MEJORADA: Estadísticas por rol y manejo de pendientes
@@ -190,9 +191,6 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: _buildAppBar(),
       body: Column(
         children: [
-          // Banner de debug - SOLO EN MODO DESARROLLO
-          //if (!kIsWeb && kDebugMode) _buildOfflineDebugBanner(),
-
           // Contenido principal
           Expanded(
             child: _isLoading
@@ -224,32 +222,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       // Solo el botón principal de Nueva Sanción
       floatingActionButton: _buildFloatingActionButton(),
-    );
-  }
-
-  // Banner de debug para ver estado del sistema offline
-  Widget _buildOfflineDebugBanner() {
-    final offlineStats = OfflineManager.instance.getOfflineStats();
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(8),
-      color: Colors.grey.shade800,
-      child: Row(
-        children: [
-          const Icon(Icons.developer_mode, color: Colors.white, size: 16),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              'DEBUG: ${offlineStats['mode']} | '
-              'Cache: ${offlineStats['empleados_cached']} emp | '
-              'Pending: ${offlineStats['pending_sync']} | '
-              'Last Value: ${_lastTestValue ?? 'none'}',
-              style: const TextStyle(color: Colors.white, fontSize: 11),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -838,7 +810,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   '👥',
                   'Empleados',
                   'Buscar empleados',
-                  () => _searchEmployees(),
+                  () => mostrarBuscarEmpleados(context),
                 ),
                 if (user.role == 'supervisor')
                   _buildActionCard(
@@ -1013,119 +985,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _searchEmployees() {
-    showDialog(
-      context: context,
-      builder: (context) => Dialog(
-        child: Container(
-          width: MediaQuery.of(context).size.width * 0.9,
-          constraints: const BoxConstraints(maxWidth: 600, maxHeight: 600),
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    '🔍 Buscar Empleados',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: EmpleadoSearchField(
-                  onEmpleadoSelected: (empleado) {
-                    Navigator.pop(context);
-                    // Mostrar información del empleado con opción de copiar
-                    showDialog(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                empleado.displayName,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            // Botón de copiar
-                            IconButton(
-                              icon: const Icon(Icons.copy, size: 20),
-                              onPressed: () {
-                                // Importar esto al inicio del archivo:
-                                // import 'package:flutter/services.dart';
-                                Clipboard.setData(
-                                  ClipboardData(text: empleado.infoCompleta),
-                                );
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                        '✅ Información copiada al portapapeles'),
-                                    duration: Duration(seconds: 2),
-                                    backgroundColor: Colors.green,
-                                  ),
-                                );
-                              },
-                              tooltip: 'Copiar información',
-                            ),
-                          ],
-                        ),
-                        content: SingleChildScrollView(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Información seleccionable
-                              SelectableText(
-                                empleado.infoCompleta,
-                                style: const TextStyle(fontSize: 14),
-                              ),
-                            ],
-                          ),
-                        ),
-                        actions: [
-                          TextButton.icon(
-                            icon: const Icon(Icons.copy, size: 16),
-                            label: const Text('Copiar'),
-                            onPressed: () {
-                              Clipboard.setData(
-                                ClipboardData(text: empleado.infoCompleta),
-                              );
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('✅ Información copiada'),
-                                  duration: Duration(seconds: 1),
-                                  backgroundColor: Colors.green,
-                                ),
-                              );
-                            },
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text('Cerrar'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                  hintText: 'Buscar por nombre, cédula o código...',
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   void _handleMenuSelection(String value) {
     switch (value) {
       case 'refresh':
@@ -1184,120 +1043,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Método para mostrar la configuración
   void _mostrarConfiguracion() {
+    // Capturado ANTES del push: estos callbacks se disparan después de que
+    // ConfiguracionScreen se cierra a sí misma (Navigator.pop), así que
+    // deben operar sobre el context de HomeScreen -- no sobre el de la
+    // ruta que ya se cerró (por eso no se usa el `context` del builder).
+    final homeContext = context;
     Navigator.push(
-      context,
+      homeContext,
       MaterialPageRoute(
-        builder: (context) => Scaffold(
-          appBar: AppBar(
-            title: const Text('Configuración'),
-            backgroundColor: const Color(0xFF1E3A8A),
-          ),
-          body: ListView(
-            children: [
-              const Padding(
-                padding: EdgeInsets.all(16.0),
-                child: Text(
-                  'Herramientas de Sistema',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1E3A8A),
-                  ),
-                ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.storage, color: Colors.orange),
-                title: const Text('Estado del Cache Offline'),
-                subtitle: FutureBuilder<int>(
-                  future: Future.value(
-                      OfflineManager.instance.database.getEmpleados().length),
-                  builder: (context, snapshot) {
-                    return Text('${snapshot.data ?? 0} empleados guardados');
-                  },
-                ),
-                onTap: () {
-                  Navigator.pop(context);
-                  _verificarCacheDetallado();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.sync, color: Colors.blue),
-                title: const Text('Sincronizar Datos'),
-                subtitle: const Text('Forzar sincronización con servidor'),
-                onTap: () async {
-                  Navigator.pop(context);
-                  final success = await OfflineManager.instance.syncNow();
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(success
-                          ? '✅ Sincronización completada'
-                          : '❌ Error al sincronizar'),
-                      backgroundColor: success ? Colors.green : Colors.red,
-                    ),
-                  );
-                },
-              ),
-              if (kDebugMode) ...[
-                const Divider(),
-                const Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: Text(
-                    'Herramientas de Desarrollo',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.purple,
-                    ),
-                  ),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.bug_report, color: Colors.purple),
-                  title: const Text('Test Modo Offline'),
-                  subtitle: const Text('Verificar funcionamiento offline'),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _runOfflineTest();
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.save, color: Colors.orange),
-                  title: const Text('Test de Persistencia'),
-                  subtitle: const Text('Verificar guardado de datos'),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _testPersistence();
-                  },
-                ),
-              ],
-              const Divider(),
-              const Padding(
-                padding: EdgeInsets.all(16.0),
-                child: Text(
-                  'Información',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1E3A8A),
-                  ),
-                ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.info_outline),
-                title: const Text('Acerca de'),
-                subtitle: const Text('Sistema de Sanciones v1.0.0'),
-                trailing:
-                    const Text('INSEVIG', style: TextStyle(color: Colors.grey)),
-              ),
-              ListTile(
-                leading: const Icon(Icons.developer_mode),
-                title: const Text('Desarrollado por'),
-                subtitle: const Text('Pereira Systems'),
-                trailing:
-                    const Text('2025', style: TextStyle(color: Colors.grey)),
-              ),
-            ],
-          ),
+        builder: (context) => ConfiguracionScreen(
+          onVerCacheDetallado: () =>
+              diagnosticos.verificarCacheDetallado(homeContext),
+          onTestOffline: () => diagnosticos.runOfflineTest(homeContext,
+              empleadoRepository: _empleadoRepository),
+          onTestPersistencia: () => diagnosticos.testPersistencia(homeContext,
+              valorActual: _lastTestValue,
+              onValorActualizado: (v) => setState(() => _lastTestValue = v)),
         ),
       ),
     );
@@ -1353,221 +1114,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(color: Colors.red)),
           ),
         ],
-      ),
-    );
-  }
-
-  // Test de persistencia
-  Future<void> _testPersistence() async {
-    if (kIsWeb) return;
-
-    try {
-      final testId = 'test_${DateTime.now().millisecondsSinceEpoch}';
-
-      final box = await Hive.openBox('test_persistence');
-      await box.put('test_key', testId);
-      await box.flush();
-
-      print('✅ Guardado: $testId');
-
-      final saved = box.get('test_key');
-      print('📖 Leído inmediatamente: $saved');
-
-      setState(() => _lastTestValue = testId);
-
-      if (!mounted) return;
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('🧪 Test de Persistencia'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Prueba de persistencia Hive:',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Text('💾 Nuevo valor guardado:\n$testId'),
-              const SizedBox(height: 8),
-              if (_lastTestValue != null && _lastTestValue != testId)
-                Text('📖 Valor anterior:\n$_lastTestValue',
-                    style: const TextStyle(color: Colors.green)),
-              const SizedBox(height: 16),
-              const Text(
-                '🔄 Cierra completamente la app y vuelve a abrir para verificar que el valor persiste.',
-                style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () async {
-                await box.delete('test_key');
-                await box.flush();
-                if (!mounted) return;
-                setState(() => _lastTestValue = null);
-                if (!context.mounted) return;
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('🧹 Valor de test eliminado'),
-                    backgroundColor: Colors.orange,
-                  ),
-                );
-              },
-              child: const Text('Limpiar'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cerrar'),
-            ),
-          ],
-        ),
-      );
-    } catch (e) {
-      print('❌ Error en test de persistencia: $e');
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('❌ Error: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
-    }
-  }
-
-  // Método para test offline
-  Future<void> _runOfflineTest() async {
-    print('\n🧪 TEST MODO OFFLINE:');
-
-    final offline = OfflineManager.instance;
-    print('📊 Stats: ${offline.getOfflineStats()}');
-
-    final connectivity = ConnectivityService.instance;
-    print('📡 Conectividad: ${connectivity.isConnected}');
-
-    print('\n🔍 Probando búsqueda offline...');
-    try {
-      final empleados = await _empleadoRepository.searchEmpleados('a');
-      print('✅ Resultados: ${empleados.length} empleados');
-      if (empleados.isNotEmpty) {
-        print(
-            '   Primeros 3: ${empleados.take(3).map((e) => e.displayName).join(", ")}');
-      }
-    } catch (e) {
-      print('❌ Error en búsqueda: $e');
-    }
-
-    final db = offline.database;
-    final cached = db.getEmpleados();
-    print('\n💾 En cache local:');
-    print('   - Total: ${cached.length}');
-    if (cached.isNotEmpty) {
-      print(
-          '   - Primeros 3: ${cached.take(3).map((e) => e.displayName).join(", ")}');
-    }
-
-    if (mounted) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('🧪 Test Offline'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('📦 Cache: ${cached.length} empleados'),
-                Text(
-                    '🔍 Búsqueda "a": ${cached.where((e) => e.displayName.toLowerCase().contains('a')).length} resultados'),
-                Text(
-                    '📡 Conectividad: ${connectivity.isConnected ? "ONLINE" : "OFFLINE"}'),
-                const Divider(),
-                const Text('Estadísticas completas:',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                ...offline.getOfflineStats().entries.map((e) => Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Text('${e.key}: ${e.value}',
-                          style: const TextStyle(fontSize: 12)),
-                    )),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                _verificarCacheDetallado();
-                Navigator.pop(context);
-              },
-              child: const Text('Ver más detalles'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cerrar'),
-            ),
-          ],
-        ),
-      );
-    }
-  }
-
-  // Método de verificación detallada
-  void _verificarCacheDetallado() {
-    final offline = OfflineManager.instance;
-
-    print('\n📊 VERIFICACIÓN DETALLADA DEL CACHE:');
-    print('╔══════════════════════════════════════════════════════════╗');
-
-    final todosEmpleados = offline.database.getEmpleados();
-    print('📦 Total empleados en cache: ${todosEmpleados.length}');
-
-    print('\n👥 Primeros 5 empleados en cache:');
-    todosEmpleados.take(5).forEach((emp) {
-      print('   ${emp.cod} - ${emp.displayName} - ${emp.nomdep ?? "Sin dept"}');
-    });
-
-    print('\n🔍 Búsqueda manual de "vera":');
-    final testVera = offline.database.searchEmpleados('vera');
-    print('   Encontrados: ${testVera.length}');
-    if (testVera.isNotEmpty) {
-      testVera.take(3).forEach((emp) {
-        print(
-            '   ✓ ${emp.displayName} (${emp.cod}) - ${emp.nomcargo ?? "Sin cargo"}');
-      });
-    }
-
-    print('\n🔍 Búsqueda manual de "zambrano":');
-    final testZambrano = offline.database.searchEmpleados('zambrano');
-    print('   Encontrados: ${testZambrano.length}');
-    if (testZambrano.isNotEmpty) {
-      testZambrano.take(3).forEach((emp) {
-        print('   ✓ ${emp.displayName} (${emp.cod})');
-      });
-    }
-
-    print('\n📈 Estadísticas del cache:');
-    final stats = offline.getOfflineStats();
-    stats.forEach((key, value) {
-      print('   $key: $value');
-    });
-
-    print('╚══════════════════════════════════════════════════════════╝\n');
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Cache verificado: ${todosEmpleados.length} empleados\n'
-          'Búsqueda "vera": ${testVera.length} resultados\n'
-          'Ver consola para detalles completos',
-        ),
-        duration: const Duration(seconds: 4),
-        backgroundColor: Colors.blue,
-        action: SnackBarAction(
-          label: 'OK',
-          textColor: Colors.white,
-          onPressed: () {},
-        ),
       ),
     );
   }
