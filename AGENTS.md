@@ -34,7 +34,7 @@ flutter build web --release --base-href "/sistema_sanciones_insevig/"
 
 ## CI/CD
 - GitHub Actions deploys web to GitHub Pages on push to `main`
-- Flutter version pinned to `3.32.5`. No `--web-renderer` flag (removed in current Flutter)
+- Flutter version pinned to `3.35.7` (needs `initialValue` on `DropdownButtonFormField`/`Switch`, missing before 3.35.0). `compileSdk 36`/AGP `8.9.1`, Gradle wrapper stays `8.12`. `permission_handler` pinned `^12.0.1` (13.x needs compileSdk 37). No `--web-renderer` flag (removed in current Flutter)
 - Analysis step: `flutter analyze --fatal-infos` (non-blocking)
 
 ## Módulo "Cambios de Puesto" (`lib/features/cambios_puesto/`)

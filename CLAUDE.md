@@ -20,7 +20,8 @@ flutter build apk
 ```
 
 - No code generation step. Hive adapters are **hand-written** (see Offline System); `build_runner`/`hive_generator` were removed from `dev_dependencies` (2026-09-19) since nothing in the repo used them (`grep -r "part '.*\.g\.dart'" lib/` was empty). Do not re-add them without an actual codegen need.
-- CI pins Flutter `3.32.5`. Local `flutter analyze` currently reports issues; the CI analyze step is `continue-on-error`.
+- CI pins Flutter `3.35.7` (bumped 2026-12-18 from `3.32.5`: that version predates `DropdownButtonFormField`/`Switch`'s `initialValue` parameter, added after v3.33.0-1.0.pre and first stable in 3.35.0 — the earlier pin would have failed to compile the deprecated-API migration done this session). Local `flutter analyze` currently reports issues; the CI analyze step is `continue-on-error`.
+- `compileSdk 36` / AGP `8.9.1` (both bumped alongside the Flutter pin — transitive deps like `androidx.core:core` now require AGP ≥8.9.1/compileSdk ≥36 regardless of Flutter version). Gradle wrapper stays `8.12` — AGP 8.9.1 doesn't need a newer one. `permission_handler` pinned to `^12.0.1`, not `^13.0.2`: 13.x's native Android module (`permission_handler_android-14.1.0`) needs `compileSdk 37`, which isn't installable in this dev environment, and its `build.gradle.kts` also fails to compile against this project's Kotlin Gradle Plugin resolution at the older AGP — needs revisiting together if either is bumped again.
 
 ## Configuration & Secrets
 - Supabase URLs and anon keys are **hardcoded as `const` strings** in `lib/core/config/supabase_config.dart` — there is no `.env`. To point at different Supabase projects, edit that file.
